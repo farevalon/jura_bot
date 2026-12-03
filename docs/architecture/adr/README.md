@@ -22,5 +22,6 @@ ADRs use the [MADR](https://adr.github.io/madr/) format ([template](template.md)
 | [0016](0016-default-llm-and-model-selection.md) | Default LLM (GPT-6 Luna) and model selection in developer mode | Accepted | 2026-12-03 |
 | [0017](0017-documentation-site.md) | Publish versioned documentation with MkDocs Material, GitHub Pages and mike | Superseded in part by 0018 | 2026-12-03 |
 | [0018](0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) | Accepted | 2026-12-03 |
+| [0019](0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin | Accepted | 2026-12-03 |
 
 To add an ADR, copy `template.md` to the next free number, add a row here and link it from [arc42 chapter 9](../arc42.md#9-architecture-decisions).

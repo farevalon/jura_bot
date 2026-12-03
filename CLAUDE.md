@@ -8,7 +8,7 @@ jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; t
 - **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
 - **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
 
-**Status:** phase 0 (foundation) of 7. Only `cli.py` exists so far. The architecture below is the target; build it phase by phase according to `ROADMAP.md`.
+**Status:** phase 1 of 7, PR 1a done: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py` and the `plugins/de_law` recognizer pack. Next: 1b ingestion/indexing, 1c assessment, 1d evaluation, 1e app. The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
 
 ## Invariants (never break these)
 
@@ -32,6 +32,7 @@ uv run jura-bot doctor [--install-models]     # environment check / install spaC
 uv run pytest                                 # default run excludes -m eval
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # single test
 uv run pytest -m privacy                      # pseudonymization guarantees (release-blocking)
+JURA_REQUIRE_NLP=1 uv run pytest              # fail (not skip) when the spaCy models are missing, as CI does
 uv run pytest -m eval                         # LLM evaluation (needs Ollama), phase 2+
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 uv run bandit -q -r src -c pyproject.toml
@@ -65,6 +66,7 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
   - re-identification.
 - `llm/`: provider factory, `PseudonymizationGuard` wrapping every model, and a usage/cost ledger.
 - `auth/` (cloud only): argon2id passwords, roles admin/user.
+- Name detection is layered (ADR-0019): one NER model per detected language, legal-context and pattern rules in `plugins/de_law`, propagation, the always-list. Write `regex` patterns with the Edit/Write tools, never through shell heredocs (escapes such as `` get mangled).
 - `storage/paths.py` is the only place that resolves per-user paths. Every storage call takes `user_id`; local mode uses `user_id="local"`.
 
 ## Documentation rules

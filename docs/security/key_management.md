@@ -1,13 +1,13 @@
 # Secrets and key management
 
-Decision record: [ADR 0009 – envelope encryption for the vault](../architecture/adr/0009-envelope-encryption-for-vault.md). Tests: `tests/security/test_secrets.py`.
+Decision record: [ADR 0009 – envelope encryption for the vault](../architecture/adr/0009-envelope-encryption-for-vault.md). Implementation: `src/jura_bot/privacy/keys.py` and `privacy/vault.py`. Tests: `tests/security/test_keys_vault.py`.
 
 ## Inventory of secrets
 
 | Secret | Used for | Local (laptop) | Cloud (VM) |
 |---|---|---|---|
 | Vault master key (KEK) | wraps the per-user data keys | Windows Credential Manager (DPAPI) through `keyring`, generated on first run | Docker secret file, or OpenBao/KMS if the institution has one |
-| Per-user data keys (DEK) | encrypt that user's vault (AES-GCM) | stored wrapped by the KEK, next to the user data | same |
+| Per-user data keys (DEK) | encrypt that user's vault (AES-256-GCM, through HKDF subkeys) | `DATA_DIR/keys/<user_id>.dek`, wrapped by the KEK, **outside** the user's data folder | same, on the data volume but in `keys/` |
 | Session signing secret | signs login sessions | not needed (no login) | Docker secret |
 | `OPENROUTER_API_KEY` | LLM calls | not used | Docker secret |
 | Admin bootstrap password | first login only | not used | one-time value; a password change is forced at first login |
@@ -18,10 +18,13 @@ Decision record: [ADR 0009 – envelope encryption for the vault](../architectur
 
 1. **Never in git.** Only `.env.example` and `secrets.example/` are committed. gitleaks runs in pre-commit and CI; GitHub secret scanning has push protection on.
 2. **Files, not environment variables, in the cloud.** Docker Compose `secrets:` are mounted read-only at `/run/secrets/*`, and settings read `*_FILE` paths. Environment variables leak through `docker inspect`, `/proc` and crash reports. On the host the files belong to root with mode 600 in `/etc/jura_bot/secrets/`. The deployment config may be kept encrypted with **SOPS + age**.
-3. **Envelope encryption for the vault.** The KEK wraps a separate DEK per user; the vault is encrypted with AES-GCM under the DEK. KEK rotation only re-wraps the DEKs (`jura-bot keys rotate`). Deleting a user's DEK is **crypto-shredding**: that user's vault becomes unreadable, in backups too.
-4. **Keep keys apart from backups.** Data backups never contain the KEK. A recovery copy of the KEK is held offline, in the institution's password manager or in a sealed escrow under two-person control. Locally, the first run offers to "export a recovery key" to a place the user chooses; without it, data is lost if Windows is reinstalled, and this trade-off is shown to the user.
+3. **Envelope encryption for the vault.** The KEK wraps a separate DEK per user; the vault is encrypted with AES-GCM under the DEK. KEK rotation only re-wraps the DEKs (`jura-bot keys rotate`). Deleting a user's DEK is **crypto-shredding**: that user's vault becomes unreadable, in data backups too, **provided `keys/` is not in the same backup** (see rule 4).
+   - KEK text format: `v1:<16 hex id>:<base64 of 32 bytes>`.
+   - Wrapped-key file: JSON with `format`, `user_id`, `dek_version` and one wrap per KEK id; the AAD binds `user_id` and `dek_version`, so a key file copied to another user does not unwrap.
+   - Vault values: AES-256-GCM under an HKDF subkey of the DEK; the lookup hash is an HMAC under a second subkey; the AAD binds user, token and key version.
+4. **Keep keys apart from backups.** Data backups never contain the KEK. Back up `DATA_DIR/keys/` **separately, with short retention** (for example 30 days): a shredded user stays recoverable only until the last key backup holding their DEK expires. If that is not possible, rotate the KEK after shredding (R2) and destroy the old KEK, which makes every older key backup useless. A recovery copy of the KEK is held offline, in the institution's password manager or in a sealed escrow under two-person control. Locally, the first run offers to "export a recovery key" to a place the user chooses; without it, data is lost if Windows is reinstalled, and this trade-off is shown to the user.
 5. **Least privilege and limits.** Separate OpenRouter keys for dev, staging, prod and eval, each with a spending limit set in OpenRouter. Keys are rotated every 90 days, when staff change, and immediately if a leak is suspected.
-6. **Secrets in memory and logs.** All secrets are pydantic `SecretStr` and never appear in reprs. The log filter redacts key patterns. Error pages show no configuration.
+6. **Secrets in memory and logs.** Key objects (`Kek`, `Dek`) hide their bytes from `repr`; other secrets are pydantic `SecretStr`. Error messages of the key and vault code never contain key material or vault values. The log filter redacts key patterns. Error pages show no configuration.
 7. **Passwords:** argon2id (`argon2-cffi`, OWASP parameters).
 8. **Disk encryption:** BitLocker recommended on laptops (`jura-bot doctor` warns if it is off); an encrypted volume on the VM.
 9. **Startup checks:** startup fails with a clear message if a secret file is missing or world-readable.
@@ -39,7 +42,10 @@ Command names other than `jura-bot keys rotate` and `jura-bot doctor` are TODO u
 
 **Cloud**
 1. On the host: `install -d -m 700 -o root /etc/jura_bot/secrets`.
-2. Generate the KEK and the session secret with a CSPRNG (TODO: exact command, for example `openssl rand` with the length required by the implementation) and write each to its own file, mode 600, owner root.
+2. Generate the KEK in its text format and write it to its own file, mode 600, owner root (the app refuses a file readable by group or others):
+   `umask 077 && printf 'v1:%s:%s
+' "$(openssl rand -hex 8)" "$(openssl rand -base64 32)" > /etc/jura_bot/secrets/kek`
+   Generate the session secret the same way (phase 4).
 3. Create an OpenRouter key for **prod** with a spending limit, and write it to its own file.
 4. Set a one-time admin bootstrap password file.
 5. Reference the files under `secrets:` in `docker-compose.yml`; the settings read `*_FILE`.
@@ -51,8 +57,8 @@ Command names other than `jura-bot keys rotate` and `jura-bot doctor` are TODO u
 
 1. Take a backup (data only; the KEK is not in it).
 2. Generate the new KEK (as in R1).
-3. Run `jura-bot keys rotate`: every DEK is unwrapped with the old KEK and re-wrapped with the new one. The vault data itself is not re-encrypted.
-4. Verify: every vault decrypts (this is also covered by `tests/security/test_secrets.py`).
+3. Run `jura-bot keys rotate` (`KeyManager.rotate_kek()`): every key file first gets a second wrap under the new KEK, then the new KEK is stored, then the old wraps are removed. A crash at any point leaves every file readable with whichever KEK is current. The vault data itself is not re-encrypted.
+4. Verify: every vault decrypts (covered by `tests/security/test_keys_vault.py::test_kek_rotation_keeps_vaults_readable`).
 5. Replace the escrowed recovery copy; destroy the old KEK after a defined grace period (TODO: length).
 6. Note the rotation (date, who; no values) in the operations log.
 

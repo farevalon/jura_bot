@@ -13,7 +13,7 @@
   - **Cloud:** a server for several users, reached over HTTPS, using [OpenRouter](https://openrouter.ai) with zero data retention.
 - **PDF, scanned PDF (OCR) and TXT**, in German and English.
 
-> **Status: pre-alpha, phase 0 of 7.** The foundation (license, packaging, documentation and CI) is in place; the application is being built. See [ROADMAP.md](ROADMAP.md).
+> **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so is the privacy core: pseudonymization, the encrypted per-user vault and the guard in front of every model. Ingestion, the assessment and the app follow. See [ROADMAP.md](ROADMAP.md).
 >
 > **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)).
 
@@ -66,6 +66,7 @@ pip install "jura-bot[all]"          # everything: ui, ocr, cloud, export, eval
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 uv run pytest                       # unit, privacy and security tests (eval excluded)
 uv run pytest -m privacy            # pseudonymization guarantees, which block a release
+                                    # (needs the spaCy models; JURA_REQUIRE_NLP=1 fails instead of skipping)
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # a single test
 uv run ruff check . && uv run mypy src
 uv run reuse lint                   # licence compliance

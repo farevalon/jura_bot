@@ -14,7 +14,7 @@ When you add a document or ask a question, jura_bot first finds personal details
 >
 > becomes
 >
-> *Herr [PERSON_1] verklagte die [ORGANISATION_1] in [PLACE_1].*
+> *Herr [PERSON_1] verklagte die [ORG_1] in [LOCATION_1].*
 
 This covers names of people and organisations, addresses, places, phone numbers, e-mail addresses, bank account numbers (IBAN), tax and social-security numbers, case numbers and dates of birth.
 

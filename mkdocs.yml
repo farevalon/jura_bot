@@ -184,6 +184,7 @@ nav:
           - architecture/adr/0016-default-llm-and-model-selection.md
           - architecture/adr/0017-documentation-site.md
           - architecture/adr/0018-separate-public-and-developer-docs.md
+          - architecture/adr/0019-multinational-name-detection.md
       - API reference: reference/api.md
   - Compliance:
       - EU AI Act:

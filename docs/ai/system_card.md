@@ -1,6 +1,6 @@
 # System card: Jura Bot
 
-**Release:** Unreleased · **Last reviewed:** 2026-12-02 · Reviewed at every minor release and when a model, provider or prompt changes (CI doc gate).
+**Release:** Unreleased · **Last reviewed:** 2026-12-03 · Reviewed at every minor release and when a model, provider or prompt changes (CI doc gate).
 
 ## Purpose
 
@@ -8,7 +8,14 @@ A retrieval-augmented assistant that answers legal questions and drafts structur
 
 ## Pipeline
 
-**Ingest:** validate (size, magic bytes, page limit) → extract text (pypdf; per-page OCR with pypdfium2 + Tesseract `deu+eng` when page text is below a threshold) → **pseudonymize** (Presidio + spaCy `de_core_news_lg` / `en_core_web_lg`, custom recognizers, langdetect; consistent tokens such as `[PERSON_3]`; mapping stored in the user's encrypted vault) → chunk (legal separators: §, Art., Abs., headings; page metadata kept) → embed (bge-m3 via Ollama, in both modes) → store in the user's Chroma collection. The original file is discarded.
+**Ingest:** validate (size, magic bytes, page limit) → extract text (pypdf; per-page OCR with pypdfium2 + Tesseract `deu+eng` when page text is below a threshold) → **pseudonymize** (see below; consistent tokens such as `[PERSON_3]`; mapping stored in the user's encrypted vault) → chunk (legal separators: §, Art., Abs., headings; page metadata kept) → embed (bge-m3 via Ollama, in both modes) → store in the user's Chroma collection. The original file is discarded.
+
+**Pseudonymization** (`privacy/pseudonymizer.py`, implemented in PR 1a; ADR-0003, ADR-0019):
+1. Detect the language with langdetect and run only that spaCy model (`de_core_news_lg` or `en_core_web_lg`); short, ambiguous text runs both. Long text in another language is rejected (fails closed).
+2. Detect with Presidio: spaCy NER (persons, organisations, places), built-in patterns (e-mail, phone, IBAN, credit card, IP) and the `de_law` pack (Steuer-ID with check digit, social-security number, Aktenzeichen, company with legal form, postcode and city, street, birth date and licence plate in context, names after honorifics and party roles). Score threshold 0.35. URLs and event dates are not pseudonymized.
+3. Keep legal terms readable: norms (`§ 823 Abs. 1 BGB`), courts and their seat, authorities, statutes, countries and federal states.
+4. Propagate: every occurrence of a detected name, its surname alone and the form "Surname, Given" get the same token, as do terms on the user's always-list and originals already in the vault.
+5. Resolve overlaps (longest span, then highest score), replace through the vault, re-scan (at most three passes).
 
 **Assess** (`Pipeline.assess(user, inquiry)`):
 1. Pseudonymize the inquiry with the user's vault.
@@ -40,7 +47,9 @@ TODO (phase 2): link the first eval baseline in [eval_reports/](eval_reports/REA
 ## Known limitations
 
 - Answers are only as good as the indexed documents; outdated or missing documents lead to wrong or incomplete assessments.
-- Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them.
+- Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them. The guard re-runs the same detectors, so it catches implementation errors and known originals, not entities the detectors cannot see.
+- Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019).
+- Every Aktenzeichen is pseudonymized, including those of published decisions the user cites; they stay consistent tokens (risk R14).
 - OCR errors on poor scans affect text, citations and pseudonymization.
 - Tokens remove context (for example gender, the relationship between persons), which can lower answer quality.
 - German and English only; legal reasoning is not evaluated for other jurisdictions.
@@ -64,3 +73,4 @@ Every answer, the usage ledger and the audit log store the prompt id, version an
 | Date | Release | Change |
 |---|---|---|
 | 2026-12-02 | Unreleased | Initial version from the design plan |
+| 2026-12-03 | Unreleased | Pseudonymization pipeline as implemented in PR 1a; limitations for non-cased scripts and Aktenzeichen |

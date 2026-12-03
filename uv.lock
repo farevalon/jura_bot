@@ -2066,6 +2066,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "rank-bm25" },
     { name = "rapidfuzz" },
+    { name = "regex" },
     { name = "sentence-transformers" },
     { name = "spacy" },
 ]
@@ -2147,6 +2148,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "rank-bm25", specifier = ">=0.2.2" },
     { name = "rapidfuzz", specifier = ">=3.10" },
+    { name = "regex", specifier = ">=2024.11" },
     { name = "reportlab", marker = "extra == 'export'", specifier = ">=4.2" },
     { name = "sentence-transformers", specifier = ">=3.3" },
     { name = "spacy", specifier = ">=3.8" },

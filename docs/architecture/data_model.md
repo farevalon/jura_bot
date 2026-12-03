@@ -5,6 +5,7 @@ erDiagram
   USER ||--o{ DOCUMENT : owns
   USER ||--|| WRAPPED_DEK : "has one"
   USER ||--o{ VAULT_ENTRY : "has (own vault)"
+  USER ||--o{ ALWAYS_PSEUDONYMIZE : "keeps"
   USER ||--o{ USAGE_RECORD : incurs
   USER ||--o{ AUDIT_EVENT : triggers
   DOCUMENT ||--o{ CHUNK : "split into"
@@ -42,15 +43,24 @@ erDiagram
   }
   VAULT_ENTRY {
     string token PK "e.g. PERSON_3"
-    string entity_type
-    bytes encrypted_original "AES-GCM with user DEK"
+    string entity_type "token prefix"
+    bytes lookup_hash UK "HMAC of type + normalised original"
     bytes nonce
+    bytes ciphertext "AES-256-GCM; AAD = user, token, key version"
+    int key_version
+    datetime created_at
+  }
+  ALWAYS_PSEUDONYMIZE {
+    bytes lookup_hash PK
+    string entity_type
+    bytes nonce
+    bytes ciphertext "the term, encrypted"
+    int key_version
   }
   WRAPPED_DEK {
     string user_id PK
-    bytes wrapped_key "wrapped by KEK"
-    string kek_version
-    datetime created_at
+    int dek_version
+    json wraps "one AES-GCM wrap per KEK id"
   }
   USAGE_RECORD {
     string request_id PK
@@ -70,13 +80,11 @@ erDiagram
     string user_id FK
     datetime timestamp
     string action
-    string model_id
-    string prompt_version
-    string document_ids "ids and versions, no content"
+    string details "JSON: model_id, prompt_id, prompt_version, document_ids, counts, duration_ms, status"
   }
 ```
 
-Field lists are indicative; the authoritative schema will be defined by the numbered SQL migrations in `src/jura_bot/migrations/`. Exact column names: Open – see ROADMAP.
+The authoritative schema is the numbered SQL migrations in `src/jura_bot/migrations/<database>/NNNN_*.sql` (vault and audit since PR 1a; the other entities follow with their phases, so their field lists are still indicative). Every database has a `schema_version` table; `storage/db.py` applies pending migrations in a transaction on open and refuses a database written by a newer version.
 
 ## Where the data lives
 
@@ -85,10 +93,10 @@ Field lists are indicative; the authoritative schema will be defined by the numb
 | USER | SQLite `users.db` | shared (cloud only; local mode has no login) |
 | DOCUMENT | SQLite `meta.db` | `DATA_DIR/users/<user_id>/meta.db` |
 | CHUNK | Chroma, **one collection per user** | `DATA_DIR/users/<user_id>/chroma/` |
-| VAULT_ENTRY | SQLite `vault.db`, values encrypted | `DATA_DIR/users/<user_id>/vault.db` |
-| WRAPPED_DEK | stored wrapped by the KEK, next to the user data | per-user directory |
+| VAULT_ENTRY, ALWAYS_PSEUDONYMIZE | SQLite `vault.db`, values encrypted, mode 600 | `DATA_DIR/users/<user_id>/vault.db` |
+| WRAPPED_DEK | JSON file wrapped by the KEK, mode 600 | `DATA_DIR/keys/<user_id>.dek` (outside the user folder, so data backups can exclude it) |
 | USAGE_RECORD | SQLite usage ledger | shared |
-| AUDIT_EVENT | SQLite audit log, metadata only | shared |
+| AUDIT_EVENT | SQLite audit log, metadata only (free text is rejected) | `DATA_DIR/audit.db` |
 
 The KEK itself is never stored with the data: Windows Credential Manager via `keyring` locally, Docker secret (or OpenBao/KMS) in the cloud.
 
@@ -98,5 +106,5 @@ The KEK itself is never stored with the data: Windows Credential Manager via `ke
 - **Per-user collection:** each user has an own Chroma collection; retrieval never crosses users ([ADR-0006](adr/0006-chroma-collection-per-user.md)).
 - **Per-user vault and key:** each vault is encrypted with that user's DEK. Re-identification only replaces tokens present in the current user's vault, so user B cannot re-identify user A's tokens ([ADR-0009](adr/0009-envelope-encryption-for-vault.md)).
 - **No originals elsewhere:** chunks, document titles, usage and audit records contain pseudonymized text or metadata only; uploaded originals are discarded after ingestion.
-- **Deletion:** deleting a user removes the directory, collection and vault; deleting the wrapped DEK crypto-shreds the vault, including copies in backups.
+- **Deletion:** deleting a user removes the directory, collection and vault; deleting the wrapped DEK crypto-shreds the vault, including copies in data backups, as long as `keys/` is backed up separately with short retention ([key management](../security/key_management.md), rule 4).
 - **Re-index:** the embedding model id is stored per collection; a mismatch blocks queries until re-indexed.

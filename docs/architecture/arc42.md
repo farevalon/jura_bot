@@ -341,6 +341,7 @@ flowchart LR
 | [0016](adr/0016-default-llm-and-model-selection.md) | Default LLM (GPT-6 Luna) and model selection in developer mode |
 | [0017](adr/0017-documentation-site.md) | Publish versioned documentation with MkDocs Material, GitHub Pages and mike (superseded in part by 0018) |
 | [0018](adr/0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) |
+| [0019](adr/0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin |
 
 ---
 
