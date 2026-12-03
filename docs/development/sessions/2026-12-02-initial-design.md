@@ -23,7 +23,7 @@ cost_usd_main: 9.55
 cost_usd_subagents: 3.06
 pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-03
 outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0015, branch feat/foundation (phase 0 PR)]
-reviewed_by: TODO
+reviewed_by: "@farevalon, 2026-12-03"
 ---
 
 # Session record: initial-design
