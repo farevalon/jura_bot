@@ -77,6 +77,7 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
   - **Adding a page:** put it in the `nav` of `mkdocs.yml`, and also in `mkdocs.public.yml` if it is public. The strict build fails otherwise.
   - **The user guide** (`docs/user_guide/`) is plain language for non-programmers: never name models, providers or libraries (`tests/unit/test_user_docs.py`), but always say that answers are AI-generated and not legal advice.
   - **Root files** (CHANGELOG, CONTRIBUTING, SECURITY) are included through `docs/project/*.md` and the hook, never copied.
+  - **Two themes** (ADR-0020): the developer site uses MkDocs' `readthedocs` theme with a sidebar grouped like docs.readthedocs.io (Getting started, How-to guides, Explanation, Reference, Compliance, Project); the public site overrides it with Material (`overrides/material/`). Material-only Markdown (tabs, cards, details, Mermaid) gets a fallback in `docs/stylesheets/rtd.css` and `docs/javascripts/mermaid-rtd.mjs`; check both sites when you add such a feature.
   - **Keep the plugin set small:** Material reaches end of life on 2027-05-05.
 - **Developer setup:** `docs/development/setup.md` is the single source; README and CONTRIBUTING only link to it.
 - **Design records:** `docs/design/0001-initial-design.md` is **frozen**; never edit it. Record a new decision as a new ADR in `docs/architecture/adr/` (MADR template) and update arc42.

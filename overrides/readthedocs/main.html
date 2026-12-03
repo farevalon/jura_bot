@@ -1,0 +1,25 @@
+{#-
+  SPDX-FileCopyrightText: 2026 The jura_bot contributors
+  SPDX-License-Identifier: EUPL-1.2
+
+  Developer documentation (Read the Docs theme, ADR-0020): adds the audit metadata that
+  Material shows on the public site, namely the review status from the front matter
+  (`status: draft | approved`) and the "last updated" date from git history.
+-#}
+{% extends "base.html" %}
+
+{% block content %}
+  {%- set status = page.meta.status if page and page.meta else none %}
+  {%- set updated = page.meta.git_revision_date_localized if page and page.meta else none %}
+  {%- if status or updated %}
+  <p class="jb-page-meta">
+    {%- if status %}
+    <span class="jb-status jb-status--{{ status }}" title="{{ config.extra.status[status] | default(status) }}">{{ status }}</span>
+    {%- endif %}
+    {%- if updated %}
+    <span class="jb-updated">Last updated: {{ updated | safe }}</span>
+    {%- endif %}
+  </p>
+  {%- endif %}
+  {{ super() }}
+{% endblock %}
