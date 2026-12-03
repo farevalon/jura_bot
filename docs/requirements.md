@@ -47,3 +47,5 @@ Source key: **P*n*** = prompt *n* and **Q*n*** = clarifying decision *n* in [202
 | REQ-GOV-002 | The project is an installable Python package that other institutions can share, fork and extend. | must | P6, Q7 | ADR-0012 | phase 7 |
 | REQ-GOV-003 | Licensed under EUPL-1.2; contributions certified with DCO. | must | Q5, Q6 | ADR-0011 | phase 0 (CI) |
 | REQ-GOV-004 | Architecture is documented with Mermaid diagrams. | must | P6 | arc42, c4 | phase 0 |
+| REQ-GOV-005 | The documentation is published as an interactive website, with one version per release kept for audit. | must | 2026-12-03 session | ADR-0017 | phase 1 (CI: strict build) |
+| REQ-GOV-006 | A developer setup guide and a Windows setup script let a contributor reach a passing `jura-bot doctor`, keeping the tools, models and caches on a chosen drive. | should | 2026-12-03 session | ADR-0017 | phase 1 (CI: script dry run) |

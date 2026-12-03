@@ -36,11 +36,27 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-extras --frozen
       - run: uv run pytest --cov --cov-report=term-missing
+      - name: Setup script - static analysis (Windows only)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
+            Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          }
+          $issues = Invoke-ScriptAnalyzer -Path scripts/setup-dev-windows.ps1 -Severity Warning,Error
+          $issues | Format-Table -AutoSize
+          if ($issues) { exit 1 }
+      - name: Setup script - dry run (Windows only)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/setup-dev-windows.ps1 -WhatIf -Root "$env:RUNNER_TEMP"
 
   docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # "last updated" dates come from git history
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-extras --frozen
       - run: uv run mkdocs build --strict

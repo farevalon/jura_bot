@@ -5,25 +5,25 @@ session_id: 5eba2898-7017-4c83-914e-f712d5d06784
 models: [claude-opus-5-5]
 claude_code_version: 2.1.334
 started: 2026-12-02T19:57:35.777000+00:00
-ended: 2026-12-03T11:06:55.051000+00:00
-active_hours: 2.14
-input_tokens: 212
-output_tokens: 131767
-cache_read_tokens: 14615374
+ended: 2026-12-03T14:37:59.588000+00:00
+active_hours: 5.66
+input_tokens: 634
+output_tokens: 290963
+cache_read_tokens: 50981414
 cache_write_5m_tokens: 0
-cache_write_1h_tokens: 498771
+cache_write_1h_tokens: 790080
 subagents: 2
 subagent_input_tokens: 54
 subagent_output_tokens: 83000
 subagent_cache_read_tokens: 1941099
 subagent_cache_write_5m_tokens: 202874
 subagent_cache_write_1h_tokens: 0
-cost_usd: 12.61
-cost_usd_main: 9.55
+cost_usd: 25.40
+cost_usd_main: 22.34
 cost_usd_subagents: 3.06
 pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-03
-outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0015, branch feat/foundation (phase 0 PR)]
-reviewed_by: "dly, 2026-12-03"
+outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0017, branch feat/foundation (phase 0 PR), branch docs/site-and-setup (phase 1, first PR)]
+reviewed_by: ""
 ---
 
 # Session record: initial-design
@@ -140,6 +140,398 @@ yes, push and open the PR
 2. the cost can be calculated from the pricing in openrouter
 ```
 
+### P17 — 2026-12-03T11:06:14.585Z
+
+```text
+(sent while the assistant was working) Your main branch isn't protected
+Protect this branch from force pushing or deletion, or require status checks before merging. View documentation.
+```
+
+### P18 — 2026-12-03T11:07:25.301Z
+
+```text
+(sent while the assistant was working) for the llm claude use luna openai
+```
+
+### P19 — 2026-12-03T11:09:11.059Z
+
+```text
+yes use luna as default in the developer modus with settings create a dropdown for other models (here include open source models)
+```
+
+### P20 — 2026-12-03T11:23:37.463Z
+
+```text
+2 yes, 3 where should be reviewed by
+```
+
+### P21 — 2026-12-03T11:24:41.741Z
+
+```text
+(sent while the assistant was working) branch is already protected
+```
+
+### P22 — 2026-12-03T11:26:44.901Z
+
+```text
+(sent while the assistant was working) create issues in github issues to keep track
+```
+
+### P23 — 2026-12-03T11:57:04.360Z
+
+```text
+reviewed
+```
+
+### P24 — 2026-12-03T11:57:25.989Z
+
+```text
+(sent while the assistant was working) reviewed by dly
+```
+
+### P25 — 2026-12-03T12:02:22.867Z
+
+```text
+"uv run pre-commit install --hook-type pre-commit --hook-type commit-msg" installed
+```
+
+### P26 — 2026-12-03T12:19:05.602Z
+
+```text
+in which order "
+
+<pasted_content id="a13e">
+#28
+·dependabot[bot] opened 3 minutes ago
+Bot
+·
+build(deps): Bump actions/checkout from 4 to 7
+dependencies
+
+github_actions
+
+Unread
+#27
+·dependabot[bot] opened 4 minutes ago
+Bot
+·
+build(deps): Bump gitleaks/gitleaks-action from 2 to 3
+dependencies
+
+github_actions
+
+Unread
+#26
+·dependabot[bot] opened 4 minutes ago
+Bot
+·
+build(deps): Bump astral-sh/setup-uv from 6 to 7
+dependencies
+
+github_actions
+
+Unread
+#25
+·dependabot[bot] opened 4 minutes ago
+Bot
+·
+</pasted_content id="a13e">
+
+"
+```
+
+### P27 — 2026-12-03T12:24:30.908Z
+
+```text
+why https://github.com/aiqiaoy in #27, no body has permission to contribute yet
+```
+
+### P28 — 2026-12-03T12:32:47.689Z
+
+```text
+is dependabot required?
+```
+
+### P29 — 2026-12-03T12:38:05.703Z
+
+```text
+├─────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Keep it, but quieter        │ Group updates into one PR per ecosystem, so all Python libraries come in one PR and all Actions in another. Run monthly        │
+│ (recommended)
+```
+
+### P30 — 2026-12-03T12:48:36.572Z
+
+```text
+<pasted_content id="a13e">
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7  # TODO(phase 7): pin all actions by commit SHA (Dependabot keeps them current)
+<<<<<<< dependabot/github_actions/github-actions-b7f38c987e
+      - uses: astral-sh/setup-uv@v7
+=======
+      - uses: astral-sh/setup-uv@v6
+>>>>>>> main
+      - run: uv sync --all-extras --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run bandit -q -r src -c pyproject.toml
+      - run: uv run reuse lint
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+<<<<<<< dependabot/github_actions/github-actions-b7f38c987e
+      - uses: astral-sh/setup-uv@v7
+=======
+      - uses: astral-sh/setup-uv@v6
+>>>>>>> main
+      - run: uv sync --all-extras --frozen
+      - run: uv run pytest --cov --cov-report=term-missing
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+<<<<<<< dependabot/github_actions/github-actions-b7f38c987e
+      - uses: astral-sh/setup-uv@v7
+=======
+      - uses: astral-sh/setup-uv@v6
+>>>>>>> main
+      - run: uv sync --all-extras --frozen
+      - run: uv run mkdocs build --strict
+</pasted_content id="a13e">
+```
+
+### P31 — 2026-12-03T13:10:28.186Z
+
+```text
+all merged
+```
+
+### P32 — 2026-12-03T13:13:11.096Z
+
+```text
+yes
+```
+
+### P33 — 2026-12-03T13:16:40.468Z
+
+```text
+everything to be installed on D including ollama. 1 yes, 2 in D, 3 english first, 4 yes
+```
+
+### P34 — 2026-12-03T13:19:43.102Z
+
+```text
+especial emphasis on model evaluation, create a report in store them in report, keep the latest report as md for audit purposes
+```
+
+### P35 — 2026-12-03T13:24:56.378Z
+
+```text
+what about the live documentation with mkdocs, what are the recommendations?
+```
+
+### P36 — 2026-12-03T13:33:35.880Z
+
+```text
+how to install the variables with setx
+```
+
+### P37 — 2026-12-03T13:33:49.034Z
+
+```text
+ollama installaer install directly in C
+```
+
+### P38 — 2026-12-03T13:37:25.779Z
+
+```text
+how to do this "
+
+<pasted_content id="a13e">
+Don't use setx for PATH. It cuts the value off at 1024 characters and merges in the system PATH. Use this instead:
+$p = [Environment]::GetEnvironmentVariable('Path','User')
+[Environment]::SetEnvironmentVariable('Path', "$p;D:\Programs\Tesseract-OCR", 'User')
+Ollama's installer adds itself to PATH, so it needs no change.
+</pasted_content id="a13e">
+
+"
+```
+
+### P39 — 2026-12-03T13:40:40.128Z
+
+```text
+this in the shell ".\OllamaSetup.exe /DIR="D:\Programs\Ollama""
+```
+
+### P40 — 2026-12-03T13:41:54.969Z
+
+```text
+create an installation file or include it in the README, follow best practices
+```
+
+### P41 — 2026-12-03T13:42:05.423Z
+
+```text
+(sent while the assistant was working) also create the interactive documentation with mkdocs
+```
+
+### P42 — 2026-12-03T13:47:35.316Z
+
+```text
+ollama is installed ollama launch claude
+```
+
+### P43 — 2026-12-03T13:50:01.693Z
+
+```text
+in the shell:
+─────────────────
+```
+
+### P44 — 2026-12-03T13:50:19.640Z
+
+```text
+<pasted_content id="a13e">
+ollama : Die Benennung "ollama" wurde nicht als Name eines Cmdlet, einer Funktion, einer Skriptdatei oder eines
+ausführbaren Programms erkannt. Überprüfen Sie die Schreibweise des Namens, oder ob der Pfad korrekt ist (sofern
+enthalten), und wiederholen Sie den Vorgang.
+In Zeile:1 Zeichen:1
++ ollama pull qwen3:8b
++ ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (ollama:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+</pasted_content id="a13e">
+```
+
+### P45 — 2026-12-03T13:52:09.150Z
+
+```text
+<pasted_content id="a13e">
+(Get-Command uv).Source
+Get-Command : Die Benennung "uv" wurde nicht als Name eines Cmdlet, einer Funktion, einer Skriptdatei oder eines
+ausführbaren Programms erkannt. Überprüfen Sie die Schreibweise des Namens, oder ob der Pfad korrekt ist (sofern
+enthalten), und wiederholen Sie den Vorgang.
+In Zeile:1 Zeichen:2
++ (Get-Command uv).Source
++  ~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (uv:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+</pasted_content id="a13e">
+```
+
+### P46 — 2026-12-03T13:52:28.317Z
+
+```text
+<pasted_content id="a13e">
+tesseract --version
+tesseract : Die Benennung "tesseract" wurde nicht als Name eines Cmdlet, einer Funktion, einer Skriptdatei oder eines
+ausführbaren Programms erkannt. Überprüfen Sie die Schreibweise des Namens, oder ob der Pfad korrekt ist (sofern
+enthalten), und wiederholen Sie den Vorgang.
+In Zeile:1 Zeichen:1
++ tesseract --version
++ ~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (tesseract:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+</pasted_content id="a13e">
+```
+
+### P47 — 2026-12-03T13:54:27.427Z
+
+```text
+<pasted_content id="a13e">
+[Environment]::GetEnvironmentVariable('Path','User') -split ';'
+\programs\Tesseract-OCR
+D:\Programs\Ollama
+D:\Programs\Ollama
+</pasted_content id="a13e">
+```
+
+### P48 — 2026-12-03T13:56:10.466Z
+
+```text
+fix the path
+```
+
+### P49 — 2026-12-03T13:57:48.116Z
+
+```text
+yes
+```
+
+### P50 — 2026-12-03T14:05:31.346Z
+
+```text
+why are the models in a different folder than the main ollama
+```
+
+### P51 — 2026-12-03T14:06:12.193Z
+
+```text
+now to install spacy
+```
+
+### P52 — 2026-12-03T14:06:35.083Z
+
+```text
+(sent while the assistant was working) ollama list
+NAME    ID    SIZE    MODIFIED
+```
+
+### P53 — 2026-12-03T14:10:44.979Z
+
+```text
+what is spacy for?
+```
+
+### P54 — 2026-12-03T14:12:27.211Z
+
+```text
+what about presidio?
+```
+
+### P55 — 2026-12-03T14:14:17.460Z
+
+```text
+where is the vault and the match table/file with the token-person
+```
+
+### P56 — 2026-12-03T14:16:37.798Z
+
+```text
+what is the security measures to the vault. REspect to presidio/spacy since the app will be used by users from different nationalities, ergo, different and rare names, what is the recommendation? installing more languages?
+```
+
+### P57 — 2026-12-03T14:21:00.990Z
+
+```text
+next step
+```
+
 ## Clarifying questions and decisions
 
 | # | Question | Options offered | Answer |
@@ -151,6 +543,12 @@ yes, push and open the PR
 | Q5 | Which open-source license should the project use? It controls how other institutions can reuse and fork it. | EUPL-1.2 (Recommended); Apache-2.0; MIT; AGPL-3.0 | **EUPL-1.2 (Recommended)** |
 | Q6 | How should external contributors certify their contributions? | DCO sign-off (Recommended); CLA; Nothing formal | **DCO sign-off (Recommended)** |
 | Q7 | Should the core be published as an installable package on PyPI, so other institutions can `pip install` it and build their own UI? | PyPI with optional extras (Recommended); GitHub only | **PyPI with optional extras (Recommended)** |
+| Q8 | What should 'use Luna (OpenAI)' change? Note: this development session itself ran on Claude, so its $12.61 cost is priced with Claude's rates. | App's cloud LLM; App's cloud LLM: Luna Pro; Also the eval judge; Re-price the session | **(not answered / rejected)** |
+| Q9 | How should the main branch be protected? You are currently the only maintainer. | PR + CI, self-merge (Recommended); PR + CI + 1 approval; Only block force-push/delete | **(not answered / rejected)** |
+| Q10 | Phase 1 is large: core, pseudonymization and key vault, ingestion and indexing, the assessment pipeline, and the Streamlit app. How should it be delivered? | 4 sequential PRs (Recommended); One phase-1 PR | **(not answered / rejected)** |
+| Q11 | Testing end-to-end with real local models needs Ollama models: qwen3:8b (about 5 GB) and bge-m3 (about 1.2 GB). Ollama stores them on C: by default, and C: has about 13 GB free. Where should they go? | Store on D: (Recommended); Keep on C:; Fakes only in phase 1 | **(not answered / rejected)** |
+| Q12 | Which language should the Streamlit interface default to? German and English are both supported in any case. | German (Recommended); Browser language; English | **(not answered / rejected)** |
+| Q13 | Should the cross-encoder reranker (bge-reranker-v2-m3) be on by default? It improves retrieval, but it downloads about 1.1 GB from Hugging Face once and is slow on laptop CPUs. Only the model is downloaded; no user data is sent. | On in cloud, off locally (Recommended); On everywhere; Off everywhere for now | **(not answered / rejected)** |
 
 ## Outcome
 
@@ -160,3 +558,23 @@ yes, push and open the PR
 - **Implementation:** phase 0 (open-source foundation) on branch `feat/foundation`, recorded in `CHANGELOG.md`.
 - **Two documentation subagents** wrote `docs/architecture/` and the compliance documents. Their tokens and cost are counted separately in the front matter (`subagent_*`, `cost_usd_subagents`).
 - **Interruptions:** a full system drive stopped dependency installation on 2026-12-02. Work resumed on 2026-12-03, with the uv cache moved to drive D:.
+
+### Continuation on 2026-12-03 (phase 1 planning and the first phase-1 PR)
+
+The same session continued after the phase-0 merge; the context was compacted once. The automatic summary is not a user prompt and is not listed.
+
+**Review status:** the record up to P17 (2026-12-03, 11:06 UTC) was reviewed by dly on 2026-12-03. This continuation still needs review; `reviewed_by` stays empty until then.
+
+- **Answers given in chat instead of in the question dialog:**
+  - Q8 → P17: GPT-6 Luna is the default cloud LLM, with a developer-mode dropdown for other models, including open-weight ones (ADR-0016).
+  - Q9 → P21: the branch was already protected by the maintainer's ruleset.
+  - Q10–Q13 → P33: sequential PRs; models and everything else on D:, Ollama included; English UI first; reranker on in the cloud and off locally.
+- **New requirements from this part:**
+  - P34: special emphasis on model evaluation, with the latest report kept as Markdown for audit (phase-1 PR 1d);
+  - P35 and P41: an interactive, published documentation site (ADR-0017, REQ-GOV-005);
+  - P40: an installation guide following best practice (REQ-GOV-006);
+  - P56: multinational names and vault hardening (planned for PR 1a, ADR-0018).
+- **Developer environment:**
+  - Ollama, Tesseract (with German added), the Ollama models and the spaCy models were installed on D:.
+  - A user PATH that had been overwritten was restored (P43–P48).
+- **Implementation:** branch `docs/site-and-setup` contains the documentation site, the developer setup guide, `scripts/setup-dev-windows.ps1` and the `doctor` storage check. It also has two fixes to `scripts/export_session.py`, which now skips the compaction summary and includes messages sent while the assistant was working.

@@ -10,11 +10,15 @@ Thank you for helping. jura_bot is meant to be shared, forked and extended by ot
 
 ## Development setup
 
+Follow the [developer setup guide](docs/development/setup.md) (Windows, Linux and macOS; on Windows, `scripts/setup-dev-windows.ps1` does the environment part). In short:
+
 ```sh
 uv sync --all-extras          # Python 3.12 venv with all extras + dev tools
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 uv run jura-bot doctor --install-models
 ```
+
+Preview the documentation with `uv run mkdocs serve`; it reloads when you save a file.
 
 Checks to run before opening a pull request:
 
