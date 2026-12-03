@@ -1,0 +1,23 @@
+# Architecture Decision Records
+
+ADRs use the [MADR](https://adr.github.io/madr/) format ([template](template.md)). The original reasoning behind them is in [`docs/design/0001-initial-design.md`](../../design/0001-initial-design.md). A new ADR supersedes an old one; accepted ADRs are never rewritten.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted | 2026-12-02 |
+| [0002](0002-python-3-12.md) | Python 3.12 | Accepted | 2026-12-02 |
+| [0003](0003-mandatory-pseudonymization-in-all-modes.md) | Mandatory pseudonymization in all modes | Accepted | 2026-12-02 |
+| [0004](0004-pseudonymize-before-embedding-and-llm.md) | Pseudonymize before embedding and before the LLM | Accepted | 2026-12-02 |
+| [0005](0005-ollama-embeddings-on-vm.md) | Ollama embeddings on the VM, same model in both modes | Accepted | 2026-12-02 |
+| [0006](0006-chroma-collection-per-user.md) | One Chroma collection per user | Accepted | 2026-12-02 |
+| [0007](0007-hybrid-retrieval-and-code-verified-citations.md) | Hybrid retrieval and code-verified citations | Accepted | 2026-12-02 |
+| [0008](0008-app-managed-auth-argon2id.md) | App-managed authentication with argon2id | Accepted | 2026-12-02 |
+| [0009](0009-envelope-encryption-for-vault.md) | Envelope encryption for the vault | Accepted | 2026-12-02 |
+| [0010](0010-caddy-reverse-proxy-tls.md) | Caddy as the reverse proxy for TLS | Accepted | 2026-12-02 |
+| [0011](0011-eupl-1-2-and-dco.md) | License under EUPL-1.2 and use the DCO | Accepted | 2026-12-02 |
+| [0012](0012-pypi-package-with-extras.md) | Publish to PyPI as a package with extras | Accepted | 2026-12-02 |
+| [0013](0013-no-external-tracing.md) | No external tracing service | Accepted | 2026-12-02 |
+| [0014](0014-openrouter-with-zdr-for-cloud-llm.md) | OpenRouter with zero data retention for the cloud LLM | Accepted | 2026-12-02 |
+| [0015](0015-versioned-runtime-prompts.md) | Versioned runtime prompts | Accepted | 2026-12-02 |
+
+To add an ADR, copy `template.md` to the next free number, add a row here and link it from [arc42 chapter 9](../arc42.md#9-architecture-decisions).

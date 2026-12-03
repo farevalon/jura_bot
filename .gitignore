@@ -8,3 +8,51 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Tool caches and reports
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+site/
+
+# Secrets - only the *.example files are committed
+.env
+.env.*
+!.env.example
+secrets/
+!secrets.example/
+*.key
+*.pem
+
+# Application data - never commit user documents, vectors, vaults or databases
+data/
+chroma/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# Evaluation runs (curated summaries go to docs/ai/eval_reports/)
+eval/reports/
+
+# Claude Code: raw session transcripts and local settings are never committed
+# (curated, redacted session records live in docs/development/sessions/)
+*.jsonl
+!tests/**/*.jsonl
+!eval/datasets/**/*.jsonl
+.claude/settings.local.json
+
+# Packaging output
+packaging/windows/Output/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

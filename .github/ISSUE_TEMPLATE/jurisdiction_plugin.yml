@@ -1,0 +1,23 @@
+name: New jurisdiction / recognizer plugin
+description: Propose support for another jurisdiction, language or identifier type
+labels: ["plugin", "area/privacy"]
+body:
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Jurisdiction and language(s)
+      placeholder: "e.g. Austria (de-AT)"
+    validations:
+      required: true
+  - type: textarea
+    id: identifiers
+    attributes:
+      label: Identifiers to recognise
+      description: e.g. case numbers, tax ids, social security numbers, with their format (no real values)
+    validations:
+      required: true
+  - type: textarea
+    id: corpus
+    attributes:
+      label: Synthetic evaluation corpus
+      description: How will recall be measured? Only synthetic data may be contributed.

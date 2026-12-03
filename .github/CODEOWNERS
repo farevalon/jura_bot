@@ -1,0 +1,9 @@
+# Maintainer review required for privacy-critical code and AI behaviour.
+*                              @farevalon
+/src/jura_bot/privacy/         @farevalon
+/src/jura_bot/llm/             @farevalon
+/src/jura_bot/rag/             @farevalon
+/src/jura_bot/prompts/         @farevalon
+/docs/ai-act/                  @farevalon
+/docs/governance/              @farevalon
+/LICENSE                       @farevalon

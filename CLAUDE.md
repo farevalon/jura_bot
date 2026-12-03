@@ -1,0 +1,87 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; the app returns a structured assessment based only on that user's indexed documents (PDF, scanned PDF, TXT; German and English), with code-verified citations. It has two deployments built from one core:
+- **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
+- **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
+
+**Status:** phase 0 (foundation) of 7. Only `cli.py` exists so far. The architecture below is the target; build it phase by phase according to `ROADMAP.md`.
+
+## Invariants (never break these)
+
+1. **Pseudonymization is mandatory in BOTH modes**, with no flag, config or env var to disable it.
+   - Only `PseudonymizedText` may reach chat models, embeddings, the vector store and logs.
+   - Re-identification happens only after the LLM step, with the owning user's vault.
+   - Run the `pseudonymization-check` skill whenever you touch `ingestion/`, `privacy/`, `llm/`, `rag/`, `prompts/`, storage or logging.
+2. **No real case data or personal data** anywhere in the repo: tests, fixtures, examples and issues use synthetic (Faker) data only.
+3. **The core must not import Streamlit.** UI code lives in `ui/` and `apps/` (the `[ui]` extra). `tests/unit/test_cli.py` checks this.
+4. **Logs carry no content.** Log ids, counts and timings, never text, names, file names or answers.
+5. **Prompts are versioned files** in `src/jura_bot/prompts/` with a front-matter header. Bump the version on every change, and never edit prompts at runtime.
+6. **No external tracing services** such as LangSmith (ADR-0013).
+
+## Commands
+
+Python 3.12, managed with **uv**. On this machine drive C: is nearly full, so prefix uv commands with `UV_CACHE_DIR=/d/.uv-cache`.
+
+```sh
+uv sync --all-extras                          # all extras + dev group
+uv run jura-bot doctor [--install-models]     # environment check / install spaCy models
+uv run pytest                                 # default run excludes -m eval
+uv run pytest tests/unit/test_cli.py::test_version_command -q   # single test
+uv run pytest -m privacy                      # pseudonymization guarantees (release-blocking)
+uv run pytest -m eval                         # LLM evaluation (needs Ollama), phase 2+
+uv run ruff check . && uv run ruff format --check . && uv run mypy src
+uv run bandit -q -r src -c pyproject.toml
+uv run reuse lint                             # every file needs SPDX info (headers in .py, REUSE.toml for the rest)
+uv run mkdocs build --strict                  # docs site; broken links fail
+uv run python scripts/check_docs.py --base origin/main   # doc gate
+```
+
+New `.py` files start with:
+```python
+# SPDX-FileCopyrightText: 2026 The jura_bot contributors
+# SPDX-License-Identifier: EUPL-1.2
+```
+
+## Architecture (target; details in docs/architecture/arc42.md)
+
+Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `assess`) → the core packages. Extension points are `typing.Protocol`s in `interfaces.py`, with plugins discovered through entry points by `registry.py`.
+
+- `ingestion/`: loaders and per-page OCR fallback (pypdfium2 + Tesseract). Never PyMuPDF, which is AGPL.
+- `privacy/`: Presidio + spaCy recognizers, consistent tokens `[PERSON_n]`, and a per-user vault using envelope encryption: a KEK wraps one AES-GCM DEK per user (ADR-0009).
+- `indexing/`: chunking with legal separators, Ollama `bge-m3` embeddings, one Chroma collection per user.
+- `rag/assessment.py`:
+  - issue extraction;
+  - hybrid retrieval (BM25 + dense, RRF) with a cross-encoder rerank;
+  - a sufficiency check;
+  - structured `Assessment` output;
+  - **quote verification with rapidfuzz, in code**, flagging unsupported claims "unbelegt";
+  - re-identification.
+- `llm/`: provider factory, `PseudonymizationGuard` wrapping every model, and a usage/cost ledger.
+- `auth/` (cloud only): argon2id passwords, roles admin/user.
+- `storage/paths.py` is the only place that resolves per-user paths. Every storage call takes `user_id`; local mode uses `user_id="local"`.
+
+## Documentation rules
+
+- **Design records:** `docs/design/0001-initial-design.md` is **frozen**; never edit it. Record a new decision as a new ADR in `docs/architecture/adr/` (MADR template) and update arc42.
+- **Doc gate:** a change to `privacy/`, `llm/`, `rag/` or `prompts/` must also update `docs/governance/risk_register.md`, `docs/ai/system_card.md`, or add an ADR. CI enforces this.
+- **Requirements:** they live in `docs/requirements.md`. Link tests to them with `@pytest.mark.req("REQ-…")`.
+- **Before any pull request:**
+  - update `.gitignore`, `README.md`, `CLAUDE.md`, `CHANGELOG.md` (with development metrics) and `CONTRIBUTORS.md`;
+  - export the session record with `scripts/export_session.py`.
+  The `release` skill covers all of this.
+- **Commits:**
+  - use Conventional Commits, **signed off** (`git commit -s`, DCO), with a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer;
+  - ask the user before pushing or opening a PR.
+- **Session transcripts:** never commit raw `*.jsonl` transcripts, only the curated, redacted records in `docs/development/sessions/`.
+
+## Agent tooling
+
+- `.claude/skills/`:
+  - `pseudonymization-check`, `compliance-check`, `release` and `run-evals` belong to this project.
+  - `developing-with-streamlit` is a symlink into `.venv`. If `.venv` is rebuilt, restore it with `uv run streamlit skills --yes`. Use it for any work in `ui/`.
+- `.claude/settings.json` enables the project-scoped `openrouter` and `langchain-skills` plugins.
+- `setup_project.py` is the original bootstrap script; it is not part of the app.
