@@ -88,6 +88,7 @@ nav:
       - security/key_management.md
       - security/asvs_checklist.md
       - security/llm_top10.md
+      - security/vulnerability_exceptions.md
       - security/pentest_reports/README.md
   - AI engineering:
       - ai/system_card.md
