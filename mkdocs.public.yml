@@ -11,6 +11,46 @@ site_name: jura_bot
 site_description: Privacy-first legal research assistant – user guide, AI Act and data protection
 site_url: https://farevalon.github.io/jura_bot/
 
+# Material for the public site; the developer site uses the Read the Docs theme (ADR-0020).
+theme:
+  name: material
+  custom_dir: overrides/material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.tabs.link
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - content.action.view
+
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript: []
+
 plugins:
   - search:
       lang: [en, de]
@@ -26,9 +66,32 @@ extra:
     - icon: material/code-braces
       link: https://jura-bot.readthedocs.io/en/latest/
       name: Developer documentation (Read the Docs)
+  # Feedback without tracking: no analytics service is loaded and nothing is
+  # stored or sent. A rating only reveals a link that opens a pre-filled GitHub
+  # issue (overrides/material/partials/integrations/analytics/local.html).
+  analytics:
+    provider: local
+    feedback:
+      title: Was this page helpful?
+      ratings:
+        - icon: material/thumb-up-outline
+          name: This page was helpful
+          data: 1
+          note: >-
+            Thanks! If something could still be clearer,
+            <a href="https://github.com/farevalon/jura_bot/issues/new?title=[Docs]+{title}&labels=documentation&body=Page:+{url}" target="_blank" rel="noopener">tell us on GitHub</a>.
+        - icon: material/thumb-down-outline
+          name: This page could be improved
+          data: 0
+          note: >-
+            Thanks! Please
+            <a href="https://github.com/farevalon/jura_bot/issues/new?title=[Docs]+{title}&labels=documentation&body=Page:+{url}" target="_blank" rel="noopener">open an issue</a>
+            and tell us what was missing. Never include real case data.
 
 # Developer content: built only on Read the Docs.
 exclude_docs: |
+  stylesheets/rtd.css
+  javascripts/
   development/
   includes/
   requirements.md

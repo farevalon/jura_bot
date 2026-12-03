@@ -14,37 +14,18 @@ copyright: "© 2026 The jura_bot contributors · EUPL-1.2"
 # later move to its successor (Zensical) is easier with fewer plugins.
 
 theme:
-  name: material
-  custom_dir: overrides
-  language: en
-  palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
-  features:
-    - navigation.instant
-    - navigation.instant.progress
-    - navigation.tabs
-    - navigation.sections
-    - navigation.indexes
-    - navigation.top
-    - navigation.footer
-    - toc.follow
-    - search.suggest
-    - search.highlight
-    - search.share
-    - content.tabs.link
-    - content.code.copy
-    - content.code.annotate
-    - content.action.edit
-    - content.action.view
+  # The classic Read the Docs look (ships with MkDocs; ADR-0020). The public site
+  # (mkdocs.public.yml) overrides this with Material.
+  name: readthedocs
+  custom_dir: overrides/readthedocs
+  locale: en
+  highlightjs: false            # Pygments colours in stylesheets/rtd.css, no CDN script
+  navigation_depth: 3
+  collapse_navigation: true
+  titles_only: false
+  sticky_navigation: true
+  include_homepage_in_sidebar: true
+  prev_next_buttons_location: both
 
 markdown_extensions:
   - abbr
@@ -91,37 +72,16 @@ extra:
   site: developer
   public_docs_url: https://farevalon.github.io/jura_bot/
   developer_docs_url: https://jura-bot.readthedocs.io/en/latest/
-  social:
-    - icon: material/account-group
-      link: https://farevalon.github.io/jura_bot/
-      name: Public site (user guide, compliance)
   status:
     draft: Draft, not yet reviewed
     approved: Reviewed and approved
-  # Feedback without tracking: no analytics service is loaded and nothing is
-  # stored or sent. A rating only reveals a link that opens a pre-filled GitHub
-  # issue (overrides/partials/integrations/analytics/local.html).
-  analytics:
-    provider: local
-    feedback:
-      title: Was this page helpful?
-      ratings:
-        - icon: material/thumb-up-outline
-          name: This page was helpful
-          data: 1
-          note: >-
-            Thanks! If something could still be clearer,
-            <a href="https://github.com/farevalon/jura_bot/issues/new?title=[Docs]+{title}&labels=documentation&body=Page:+{url}" target="_blank" rel="noopener">tell us on GitHub</a>.
-        - icon: material/thumb-down-outline
-          name: This page could be improved
-          data: 0
-          note: >-
-            Thanks! Please
-            <a href="https://github.com/farevalon/jura_bot/issues/new?title=[Docs]+{title}&labels=documentation&body=Page:+{url}" target="_blank" rel="noopener">open an issue</a>
-            and tell us what was missing. Never include real case data.
 
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/rtd.css
+
+extra_javascript:
+  - path: javascripts/mermaid-rtd.mjs
+    type: module
 
 hooks:
   - scripts/mkdocs_hooks.py   # fixes links in the included root files (CHANGELOG, CONTRIBUTING, SECURITY)
@@ -137,33 +97,36 @@ exclude_docs: |
   includes/
 
 nav:
+  # Sections become sidebar captions in the Read the Docs theme. Grouped by document
+  # type like docs.readthedocs.io (Diataxis), plus Compliance and Project (ADR-0020).
   - Home: index.md
-  - User guide:
-      - user_guide/index.md
-      - Installation: user_guide/installation.md
-      - Asking questions: user_guide/asking-questions.md
-      - Your documents: user_guide/documents.md
-      - Privacy: user_guide/privacy.md
-      - Limits and good practice: user_guide/limits.md
-      - FAQ: user_guide/faq.md
-      - Glossary: user_guide/glossary.md
-  - Development:
+  - Public site (user guide, compliance): https://farevalon.github.io/jura_bot/
+  - Getting started:
       - Developer setup: development/setup.md
-      - Session records:
-          - development/sessions/2026-12-02-initial-design.md
-      - Contributing: project/contributing.md
-      - Changelog: project/changelog.md
-  - Requirements & design:
-      - Requirements: requirements.md
-      - design/0001-initial-design.md
-  - Architecture:
-      - arc42: architecture/arc42.md
+      - Using jura_bot (user guide):
+          - user_guide/index.md
+          - Installation: user_guide/installation.md
+          - Asking questions: user_guide/asking-questions.md
+          - Your documents: user_guide/documents.md
+          - Privacy: user_guide/privacy.md
+          - Limits and good practice: user_guide/limits.md
+          - FAQ: user_guide/faq.md
+          - Glossary: user_guide/glossary.md
+  - How-to guides:
+      - Contribute: project/contributing.md
+      - Manage keys: security/key_management.md
+      - Report a security issue: project/security.md
+  - Explanation:
+      - Architecture (arc42): architecture/arc42.md
       - C4 context: architecture/c4/context.md
       - C4 containers: architecture/c4/containers.md
       - C4 components: architecture/c4/components.md
       - Data model: architecture/data_model.md
       - CI/CD: architecture/cicd.md
-      - ADRs:
+      - Threat model: security/threat_model.md
+      - Testing strategy: testing/test_strategy.md
+      - Initial design (frozen): design/0001-initial-design.md
+      - Architecture decisions (ADRs):
           - architecture/adr/README.md
           - architecture/adr/template.md
           - architecture/adr/0001-record-architecture-decisions.md
@@ -185,7 +148,23 @@ nav:
           - architecture/adr/0017-documentation-site.md
           - architecture/adr/0018-separate-public-and-developer-docs.md
           - architecture/adr/0019-multinational-name-detection.md
+          - architecture/adr/0020-read-the-docs-theme-for-developer-docs.md
+  - Reference:
+      - Requirements: requirements.md
       - API reference: reference/api.md
+      - Prompt registry: ai/prompt_registry.md
+      - Model cards:
+          - ai/model_cards/README.md
+          - ai/model_cards/template.md
+          - ai/model_cards/openai-gpt-6-luna.md
+      - Datasheets:
+          - ai/datasheets/README.md
+          - ai/datasheets/template.md
+      - Evaluation reports: ai/eval_reports/README.md
+      - ASVS checklist: security/asvs_checklist.md
+      - OWASP LLM Top 10: security/llm_top10.md
+      - Vulnerability exceptions: security/vulnerability_exceptions.md
+      - Penetration tests: security/pentest_reports/README.md
   - Compliance:
       - EU AI Act:
           - ai-act/intended_purpose.md
@@ -193,27 +172,14 @@ nav:
           - ai-act/transparency.md
           - ai-act/ai_literacy.md
           - ai-act/technical_documentation.md
-      - Governance:
-          - governance/risk_register.md
+      - Data protection and risks:
           - governance/dpia.md
+          - governance/risk_register.md
           - governance/incident_log.md
-      - Security:
-          - security/threat_model.md
-          - security/key_management.md
-          - security/asvs_checklist.md
-          - security/llm_top10.md
-          - security/vulnerability_exceptions.md
-          - security/pentest_reports/README.md
-          - Security policy: project/security.md
-      - AI engineering:
-          - ai/system_card.md
-          - ai/prompt_registry.md
-          - ai/monitoring.md
-          - ai/model_cards/README.md
-          - ai/model_cards/template.md
-          - ai/model_cards/openai-gpt-6-luna.md
-          - ai/datasheets/README.md
-          - ai/datasheets/template.md
-          - ai/eval_reports/README.md
-      - Testing: testing/test_strategy.md
+      - AI system card: ai/system_card.md
+      - Monitoring: ai/monitoring.md
+  - Project:
+      - Changelog: project/changelog.md
       - Licensing: licensing.md
+      - Session records:
+          - development/sessions/2026-12-02-initial-design.md

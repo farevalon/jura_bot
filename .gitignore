@@ -19,6 +19,9 @@ wheels/
 coverage.xml
 htmlcov/
 site/
+site-public/
+# Scratch space for local builds, screenshots and tool output (keeps work on this drive)
+.tmp/
 
 # Secrets - only the *.example files are committed
 .env
