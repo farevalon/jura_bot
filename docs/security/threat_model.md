@@ -9,7 +9,7 @@ Scope: both deployments (local laptop, cloud VM). Assets: original personal data
 - TB4 User A ↔ user B data (per-user directories, collections and vaults)
 - TB5 Host ↔ containers / secrets
 
-STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege. Status of all mitigations: planned. Tests are in `tests/security/` and `tests/privacy/` unless noted.
+STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure, **D**enial of service, **E**levation of privilege. Status: mitigations are planned unless marked **(implemented, PR 1a)**. Tests are in `tests/security/` and `tests/privacy/` unless noted.
 
 ## Upload
 
@@ -35,9 +35,9 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 
 | | Threat | Mitigation |
 |---|---|---|
-| S | Re-identification using another user's vault | Re-identification only with the current user's vault and only for tokens in it |
-| T | Tampering with the vault file | AES-GCM (authenticated encryption) detects modification |
-| I | Pseudonymizer misses entities (recall); vault stolen | Recall thresholds that block releases; envelope encryption (KEK wraps per-user DEKs); KEK not in backups |
+| S | Re-identification using another user's vault | Re-identification only with the current user's vault and only for tokens in it; per-user DEK **(implemented, PR 1a)** |
+| T | Tampering with the vault file; rows copied between users or tokens | AES-256-GCM with AAD = user, token, key version; key files bound to their user by AAD **(implemented, PR 1a)** |
+| I | Pseudonymizer misses entities (recall); vault stolen | Recall thresholds that block releases (PR 1d); layered detection and propagation (ADR-0019), guard re-scan, envelope encryption, HMAC lookup under a separate subkey, wrapped keys outside the data folder **(implemented, PR 1a)**; KEK not in backups |
 | D | Vault unreadable after key loss | Recovery key / escrow, restore runbook |
 | E | Bypassing pseudonymization through an API path | `PseudonymizedText` frozen type; vector store only accepts `PseudonymizedText`; guard rejects raw `str` |
 
