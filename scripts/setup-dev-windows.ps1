@@ -107,7 +107,7 @@ if ($Undo) {
         Add-Row 'PATH' ($pathEntries.Keys -join '; ') 'removed'
     }
     $report | Format-Table -AutoSize
-    Write-Host 'Folders and downloaded models were not deleted.'
+    Write-Output 'Folders and downloaded models were not deleted.'
     return
 }
 
@@ -158,7 +158,7 @@ if ($toAdd.Count -gt 0) {
 
 $report | Format-Table -AutoSize
 
-Write-Host @'
+Write-Output @'
 Next steps:
   1. Quit Ollama (tray icon -> Quit) and start it again, so it reads OLLAMA_MODELS.
   2. Close ALL terminals and your IDE; open a new terminal.
