@@ -205,12 +205,15 @@ def active_hours(stamps: list[datetime]) -> float:
 
 # --------------------------------------------------------------------- pricing
 def openrouter_id(model: str) -> str:
-    """Map a Claude model id to its OpenRouter slug: claude-opus-5-5 -> anthropic/claude-opus-5.5."""
+    """Map a Claude model id to its OpenRouter slug.
+
+    Example: ``claude-opus-5-5`` -> ``anthropic/claude-opus-5.5``.
+    """
     return "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
 
 
 def fetch_prices() -> dict[str, dict[str, float]]:
-    with urllib.request.urlopen(OPENROUTER_MODELS_URL, timeout=30) as resp:  # noqa: S310
+    with urllib.request.urlopen(OPENROUTER_MODELS_URL, timeout=30) as resp:
         data = json.load(resp)["data"]
     prices: dict[str, dict[str, float]] = {}
     for m in data:

@@ -48,8 +48,10 @@ def git_hours(rev_range: str) -> tuple[int, float]:
 def session_totals(since: str | None) -> dict[str, float]:
     totals: dict[str, float] = {}
     buckets = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
-    keys = ("active_hours", "cost_usd") + tuple(
-        f"{prefix}{b}_tokens" for prefix in ("", "subagent_") for b in buckets
+    keys = (
+        "active_hours",
+        "cost_usd",
+        *(f"{prefix}{b}_tokens" for prefix in ("", "subagent_") for b in buckets),
     )
     for path in sorted(SESSIONS.glob("*.md")):
         if since and path.name[:10] < since:

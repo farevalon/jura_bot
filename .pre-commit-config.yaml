@@ -11,12 +11,6 @@ repos:
         args: ["--unsafe"]  # mkdocs.yml uses !!python/name tags
       - id: end-of-file-fixer
       - id: trailing-whitespace
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.6
-    hooks:
-      - id: ruff
-        args: ["--fix"]
-      - id: ruff-format
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2
     hooks:
@@ -27,6 +21,17 @@ repos:
       - id: reuse
   - repo: local
     hooks:
+      # ruff runs from the project venv so pre-commit and CI use the same (locked) version
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff-format
+        entry: uv run ruff format
+        language: system
+        types: [python]
       - id: mypy
         name: mypy
         entry: uv run mypy src
