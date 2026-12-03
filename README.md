@@ -34,18 +34,21 @@ flowchart LR
 
 The full diagrams are in [docs/architecture](docs/architecture/arc42.md).
 
-## Quickstart (developers)
+## Installation
 
-Requirements: [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com), and optionally [Tesseract](https://github.com/tesseract-ocr/tesseract) with German and English language data for scanned PDFs.
+**Users:** a one-click Windows installer (desktop icon) and a server deployment reached by web address are planned for phases 6 and 5. See the [user guide](docs/user_guide/installation.md).
+
+**Developers:** you need [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com), and [Tesseract](https://github.com/tesseract-ocr/tesseract) with German and English (needed only for scanned PDFs).
 
 ```sh
 git clone https://github.com/farevalon/jura_bot.git
 cd jura_bot
 uv sync --all-extras                        # Python 3.12 + all extras + dev tools
-uv run jura-bot doctor --install-models     # checks Ollama/Tesseract, installs the spaCy NER models
+uv run jura-bot doctor --install-models     # installs the spaCy models, checks the environment
+ollama pull qwen3:8b && ollama pull bge-m3  # local chat model and embeddings
 ```
 
-The Streamlit app, the Windows installer and the Docker deployment arrive in phases 1, 5 and 6.
+The **[developer setup guide](docs/development/setup.md)** has step-by-step instructions for Windows, Linux and macOS, including how to keep models and caches off a full C: drive and how to fix common problems. On Windows, `scripts/setup-dev-windows.ps1` sets up the folders and environment variables for you (`-WhatIf` for a dry run, `-Undo` to revert).
 
 ### Installing as a library
 
@@ -66,15 +69,18 @@ uv run pytest -m privacy            # pseudonymization guarantees, which block a
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # a single test
 uv run ruff check . && uv run mypy src
 uv run reuse lint                   # licence compliance
-uv run mkdocs serve                 # documentation site at http://127.0.0.1:8000
+uv run mkdocs serve                 # documentation site at http://127.0.0.1:8000, reloads on save
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the DCO sign-off, the doc gate and the policy on AI-assisted contributions.
 
 ## Documentation
 
+The documentation is published at **<https://farevalon.github.io/jura_bot/>**, with one version per release kept for audit ([ADR-0017](docs/architecture/adr/0017-documentation-site.md)).
+
 | Topic | Where |
 |---|---|
+| Using and installing | [user guide](docs/user_guide/index.md) · [developer setup](docs/development/setup.md) |
 | Requirements and design | [requirements](docs/requirements.md) · [initial design](docs/design/0001-initial-design.md) · [ADRs](docs/architecture/adr/README.md) · [arc42](docs/architecture/arc42.md) |
 | EU AI Act and GDPR | [docs/ai-act](docs/ai-act/intended_purpose.md) · [DPIA](docs/governance/dpia.md) · [risk register](docs/governance/risk_register.md) |
 | Security | [SECURITY.md](SECURITY.md) · [threat model](docs/security/threat_model.md) · [key management](docs/security/key_management.md) |

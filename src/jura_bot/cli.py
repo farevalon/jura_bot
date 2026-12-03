@@ -18,11 +18,35 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from jura_bot import __version__
 
 SPACY_MODELS = ("de_core_news_lg", "en_core_web_lg")
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
+MIN_FREE_GB = 5.0
+
+
+def _storage_locations() -> tuple[tuple[str, str, Path], ...]:
+    """Where large files go, as (label, environment variable, default when unset).
+
+    Informational only; docs/development/setup.md explains how to move them.
+    """
+    home = Path.home()
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:  # Windows
+        uv_cache, data_dir = (
+            Path(local_app_data) / "uv" / "cache",
+            Path(local_app_data) / "jura_bot",
+        )
+    else:
+        uv_cache, data_dir = home / ".cache" / "uv", home / ".local" / "share" / "jura_bot"
+    return (
+        ("Ollama models", "OLLAMA_MODELS", home / ".ollama" / "models"),
+        ("uv cache", "UV_CACHE_DIR", uv_cache),
+        ("Hugging Face cache", "HF_HOME", home / ".cache" / "huggingface"),
+        ("jura_bot data", "JURA_DATA_DIR", data_dir),
+    )
 
 
 @dataclass(frozen=True)
@@ -73,6 +97,32 @@ def _check_spacy_models() -> list[Check]:
     ]
 
 
+def _free_gb(path: Path) -> float:
+    """Free space on the drive holding ``path``; the path itself need not exist yet."""
+    probe = path
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    return shutil.disk_usage(probe).free / 1024**3
+
+
+def _check_storage() -> list[Check]:
+    checks = []
+    for label, env_var, default in _storage_locations():
+        value = os.environ.get(env_var)
+        path = Path(value) if value else default
+        free = _free_gb(path)
+        source = env_var if value else f"default; set {env_var} to move it"
+        checks.append(
+            Check(
+                f"Storage: {label}",
+                free >= MIN_FREE_GB,
+                f"{path} ({source}), {free:.1f} GB free",
+                required=False,
+            )
+        )
+    return checks
+
+
 def _install_spacy_models() -> int:
     for name in SPACY_MODELS:
         if importlib.util.find_spec(name) is None:
@@ -95,6 +145,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         _check_ollama(),
         _check_tesseract(),
         *_check_spacy_models(),
+        *_check_storage(),
     ]
     failed_required = False
     for check in checks:

@@ -107,7 +107,21 @@ def _records(path: Path) -> Iterator[dict[str, Any]]:
 
 def _user_prompt(rec: dict[str, Any]) -> str | None:
     """Return the text of a genuine, human-typed prompt, or None."""
-    if rec.get("type") != "user" or rec.get("isMeta"):
+    # A message typed while the assistant was still working is stored as a
+    # queued-command attachment, not as a user record.
+    att = rec.get("attachment")
+    if rec.get("type") == "attachment" and isinstance(att, dict):
+        if (
+            att.get("type") == "queued_command"
+            and att.get("commandMode") == "prompt"
+            and (att.get("origin") or {}).get("kind") == "human"
+            and isinstance(att.get("prompt"), str)
+        ):
+            return f"(sent while the assistant was working) {att['prompt'].strip()}"
+        return None
+    # isCompactSummary: the summary Claude Code inserts when the context is compacted;
+    # it is written by the model, not typed by the user.
+    if rec.get("type") != "user" or rec.get("isMeta") or rec.get("isCompactSummary"):
         return None
     content = (rec.get("message") or {}).get("content")
     if not isinstance(content, str):

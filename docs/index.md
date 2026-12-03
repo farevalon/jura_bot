@@ -8,6 +8,8 @@ jura_bot answers legal questions from **your own documents** and returns a struc
 
 | You want to… | Read |
 |---|---|
+| Use jura_bot | [User guide](user_guide/index.md) · [Installation](user_guide/installation.md) |
+| Set up a development environment | [Developer setup](development/setup.md) · [Contributing](project/contributing.md) |
 | Understand what the system must do | [Requirements](requirements.md) |
 | Understand why it is built this way | [Initial design (frozen record)](design/0001-initial-design.md) · [ADRs](architecture/adr/README.md) |
 | Understand the architecture | [arc42](architecture/arc42.md) · [C4 diagrams](architecture/c4/context.md) · [Data model](architecture/data_model.md) · [CI/CD](architecture/cicd.md) |
@@ -19,7 +21,9 @@ jura_bot answers legal questions from **your own documents** and returns a struc
 | See the specification sessions | [Session records](development/sessions/2026-12-02-initial-design.md) |
 | Check licences | [Licensing](licensing.md) |
 
-The repository root has the [README](https://github.com/farevalon/jura_bot#readme), [ROADMAP](https://github.com/farevalon/jura_bot/blob/main/ROADMAP.md), [CHANGELOG](https://github.com/farevalon/jura_bot/blob/main/CHANGELOG.md) and [CONTRIBUTING](https://github.com/farevalon/jura_bot/blob/main/CONTRIBUTING.md) files.
+The [changelog](project/changelog.md), [contributing guide](project/contributing.md) and [security policy](project/security.md) are included from the repository root. The [README](https://github.com/farevalon/jura_bot#readme) and [ROADMAP](https://github.com/farevalon/jura_bot/blob/main/ROADMAP.md) are on GitHub.
+
+Every page shows when it last changed. A **status** badge marks pages that are still a *draft* or have been *approved*, and each page ends with a feedback widget that opens a GitHub issue. Nothing is tracked.
 
 ## How documentation is maintained
 

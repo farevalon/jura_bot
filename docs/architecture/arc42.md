@@ -339,6 +339,7 @@ flowchart LR
 | [0014](adr/0014-openrouter-with-zdr-for-cloud-llm.md) | OpenRouter with ZDR for the cloud LLM |
 | [0015](adr/0015-versioned-runtime-prompts.md) | Versioned runtime prompts |
 | [0016](adr/0016-default-llm-and-model-selection.md) | Default LLM (GPT-6 Luna) and model selection in developer mode |
+| [0017](adr/0017-documentation-site.md) | Publish versioned documentation with MkDocs Material, GitHub Pages and mike |
 
 ---
 

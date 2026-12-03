@@ -1,0 +1,60 @@
+# Publishes the documentation site to GitHub Pages with mike (ADR-0017).
+#   push to main   -> version "dev"
+#   tag vX.Y.Z     -> version "X.Y", alias "latest" (the site's default once a release exists)
+# Pull requests only build the site, strictly, in ci.yml.
+# One-time setup: Settings -> Pages -> Build and deployment -> Deploy from a branch -> gh-pages / (root).
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false  # never interrupt a push to gh-pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # mike commits to the gh-pages branch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # "last updated" dates and the existing gh-pages branch
+      - uses: astral-sh/setup-uv@v7
+      - name: Install documentation tools only
+        run: uv sync --frozen --only-group dev
+      - name: Configure git author for gh-pages commits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages --depth=1 || true
+      - name: Check the site builds strictly
+        run: uv run --no-sync mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: Publish "dev" (main)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          uv run --no-sync mike deploy --push dev
+          # Until the first release exists, the site opens on "dev".
+          if ! uv run --no-sync mike list latest > /dev/null 2>&1; then
+            uv run --no-sync mike set-default --push dev
+          fi
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: Publish a release version (tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"   # 1.2.3
+          minor="${version%.*}"            # 1.2
+          uv run --no-sync mike deploy --push --update-aliases "$minor" latest
+          uv run --no-sync mike set-default --push latest
+        env:
+          NO_MKDOCS_2_WARNING: "1"
