@@ -1,0 +1,77 @@
+# PUBLIC site for users, deployers, data-protection officers and auditors, published on
+# GitHub Pages by .github/workflows/docs.yml (ADR-0018). It is built from the same files
+# as the developer site (mkdocs.yml, Read the Docs); developer pages are excluded below,
+# and links to them are rewritten to the developer site by scripts/mkdocs_hooks.py.
+#
+#   uv run mkdocs serve -f mkdocs.public.yml     # preview
+#   uv run mkdocs build --strict -f mkdocs.public.yml
+INHERIT: mkdocs.yml
+
+site_name: jura_bot
+site_description: Privacy-first legal research assistant – user guide, AI Act and data protection
+site_url: https://farevalon.github.io/jura_bot/
+
+plugins:
+  - search:
+      lang: [en, de]
+  - git-revision-date-localized:
+      type: date
+      fallback_to_build_date: true
+      exclude:
+        - project/*
+
+extra:
+  site: public
+  social:
+    - icon: material/code-braces
+      link: https://jura-bot.readthedocs.io/en/latest/
+      name: Developer documentation (Read the Docs)
+
+# Developer content: built only on Read the Docs.
+exclude_docs: |
+  development/
+  includes/
+  requirements.md
+  design/
+  architecture/
+  reference/
+  testing/
+  security/
+  project/changelog.md
+  project/contributing.md
+
+nav:
+  - Home: index.md
+  - User guide:
+      - user_guide/index.md
+      - Installation: user_guide/installation.md
+      - Asking questions: user_guide/asking-questions.md
+      - Your documents: user_guide/documents.md
+      - Privacy: user_guide/privacy.md
+      - Limits and good practice: user_guide/limits.md
+      - FAQ: user_guide/faq.md
+      - Glossary: user_guide/glossary.md
+  - EU AI Act:
+      - ai-act/intended_purpose.md
+      - ai-act/risk_classification.md
+      - ai-act/transparency.md
+      - ai-act/ai_literacy.md
+      - ai-act/technical_documentation.md
+  - Data protection and risks:
+      - governance/dpia.md
+      - governance/risk_register.md
+      - governance/incident_log.md
+  - Models, prompts and evaluation:
+      - ai/system_card.md
+      - ai/model_cards/README.md
+      - ai/model_cards/openai-gpt-6-luna.md
+      - ai/model_cards/template.md
+      - ai/datasheets/README.md
+      - ai/datasheets/template.md
+      - ai/prompt_registry.md
+      - ai/eval_reports/README.md
+      - ai/monitoring.md
+  - About:
+      - Licensing: licensing.md
+      - Report a security issue: project/security.md
+      - "Developer documentation ↗": https://jura-bot.readthedocs.io/en/latest/

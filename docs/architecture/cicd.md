@@ -32,14 +32,13 @@ flowchart TD
     evals["Eval suite<br/>pytest -m eval, baseline diff"]
   end
   cron(["Schedule or manual trigger"]) --> integ & evals
-  subgraph docsflow ["Docs workflow (docs.yml, ADR-0017)"]
-    dbuild["mkdocs build --strict"]
-    ddev["mike deploy dev<br/>on push to main"]
-    drel["mike deploy X.Y + alias latest<br/>on tag vX.Y.Z"]
+  subgraph docsflow ["Documentation (ADR-0018)"]
+    dpub["docs.yml: mkdocs build --strict<br/>-f mkdocs.public.yml"]
+    pages[("GitHub Pages<br/>public site, current version")]
+    rtd[("Read the Docs<br/>developer docs: latest, stable, one version per tag,<br/>PR previews")]
   end
-  merge --> dbuild --> ddev
-  tag --> drel
-  ddev & drel --> pages[("GitHub Pages<br/>gh-pages branch")]
+  merge --> dpub --> pages
+  merge & tag & pr --> rtd
 ```
 
 ## Stages
@@ -51,7 +50,7 @@ flowchart TD
 | Doc gate | A PR changing `privacy/`, `llm/`, `rag/` or `prompts/` must also change the risk register, the system card or add an ADR | yes |
 | Prompt check | A PR touching `prompts/` must bump the prompt version (hash vs. version) and attach an eval run | yes |
 | Release | tag -> build -> wheel smoke test -> CycloneDX SBOM -> PyPI trusted publishing (OIDC) with Sigstore/SLSA attestations -> GitHub Release | – |
-| Docs | `docs.yml`: every PR builds strictly (in `ci.yml`); a push to `main` publishes the `dev` version; a tag `vX.Y.Z` publishes version `X.Y` and moves `latest` to it. Served from the `gh-pages` branch with `mike` ([ADR-0017](adr/0017-documentation-site.md)) | build: yes |
+| Docs | Every PR builds **both** sites strictly (`ci.yml`) and gets a Read the Docs preview. A push to `main` or a release tag deploys the **public site** to GitHub Pages (`docs.yml`, `actions/deploy-pages`). **Read the Docs** builds the developer documentation itself from `.readthedocs.yaml`: `latest` from `main`, `stable` and one version per tag ([ADR-0018](adr/0018-separate-public-and-developer-docs.md)) | build: yes |
 | Setup script | The Windows test job runs `scripts/setup-dev-windows.ps1 -WhatIf` and PSScriptAnalyzer | yes |
 | Nightly | integration job with Ollama service container; eval suite compared with baseline (regression threshold) | reported |
 

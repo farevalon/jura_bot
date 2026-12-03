@@ -5,24 +5,24 @@ session_id: 5eba2898-7017-4c83-914e-f712d5d06784
 models: [claude-opus-5-5]
 claude_code_version: 2.1.334
 started: 2026-12-02T19:57:35.777000+00:00
-ended: 2026-12-03T14:37:59.588000+00:00
-active_hours: 5.66
-input_tokens: 634
-output_tokens: 290963
-cache_read_tokens: 50981414
+ended: 2026-12-03T15:27:06.535000+00:00
+active_hours: 6.48
+input_tokens: 734
+output_tokens: 344125
+cache_read_tokens: 63708099
 cache_write_5m_tokens: 0
-cache_write_1h_tokens: 790080
+cache_write_1h_tokens: 879073
 subagents: 2
 subagent_input_tokens: 54
 subagent_output_tokens: 83000
 subagent_cache_read_tokens: 1941099
 subagent_cache_write_5m_tokens: 202874
 subagent_cache_write_1h_tokens: 0
-cost_usd: 25.40
-cost_usd_main: 22.34
+cost_usd: 29.72
+cost_usd_main: 26.66
 cost_usd_subagents: 3.06
 pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-03
-outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0017, branch feat/foundation (phase 0 PR), branch docs/site-and-setup (phase 1, first PR)]
+outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0018, branch feat/foundation (phase 0 PR), PR #34 docs/site-and-setup, branch docs/split-public-developer]
 reviewed_by: ""
 ---
 
@@ -532,6 +532,30 @@ what is the security measures to the vault. REspect to presidio/spacy since the 
 next step
 ```
 
+### P58 — 2026-12-03T14:50:01.481Z
+
+```text
+PR
+```
+
+### P59 — 2026-12-03T15:00:57.254Z
+
+```text
+https://farevalon.github.io/jura_bot/ in the browser gives 404
+```
+
+### P60 — 2026-12-03T15:05:12.187Z
+
+```text
+github pages for user documentation (no backend, frontend, llm nor technical information) only how to use the tool and explaining the functionality. create readthedocs to put all the current content of ghpages. What is your recommendation?
+```
+
+### P61 — 2026-12-03T15:07:00.938Z
+
+```text
+some content can stay in ghpages such as check eu ai act complaince, understand models, prompts and evauation, check data protection --> which is more general and relevant information for users. So that user content and developer content is separated
+```
+
 ## Clarifying questions and decisions
 
 | # | Question | Options offered | Answer |
@@ -573,8 +597,9 @@ The same session continued after the phase-0 merge; the context was compacted on
   - P34: special emphasis on model evaluation, with the latest report kept as Markdown for audit (phase-1 PR 1d);
   - P35 and P41: an interactive, published documentation site (ADR-0017, REQ-GOV-005);
   - P40: an installation guide following best practice (REQ-GOV-006);
-  - P56: multinational names and vault hardening (planned for PR 1a, ADR-0018).
+  - P56: multinational names and vault hardening (planned for PR 1a, as ADR-0019);
+  - P60 and P61: separate the public site (user guide plus AI Act, data protection, and models and evaluation) on GitHub Pages from the developer documentation on Read the Docs (ADR-0018, REQ-GOV-007).
 - **Developer environment:**
   - Ollama, Tesseract (with German added), the Ollama models and the spaCy models were installed on D:.
   - A user PATH that had been overwritten was restored (P43–P48).
-- **Implementation:** branch `docs/site-and-setup` contains the documentation site, the developer setup guide, `scripts/setup-dev-windows.ps1` and the `doctor` storage check. It also has two fixes to `scripts/export_session.py`, which now skips the compaction summary and includes messages sent while the assistant was working.
+- **Implementation:** branch `docs/site-and-setup` contains the documentation site, the developer setup guide, `scripts/setup-dev-windows.ps1` and the `doctor` storage check. It also has two fixes to `scripts/export_session.py`, which now skips the compaction summary and includes messages sent while the assistant was working (PR #34, merged). Branch `docs/split-public-developer` then split the documentation into the two sites and added the non-technical user guide.

@@ -6,7 +6,7 @@ status: approved
 
 ## Status
 
-Accepted.
+Accepted; **superseded in part by [ADR-0018](0018-separate-public-and-developer-docs.md)** (2026-12-03): hosting moved to two sites (GitHub Pages for the public site, Read the Docs for the developer documentation), and Read the Docs versioning replaces `mike`. The generator, interactive features and small plugin set below still apply.
 
 ## Date
 

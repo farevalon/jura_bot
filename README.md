@@ -69,14 +69,18 @@ uv run pytest -m privacy            # pseudonymization guarantees, which block a
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # a single test
 uv run ruff check . && uv run mypy src
 uv run reuse lint                   # licence compliance
-uv run mkdocs serve                 # documentation site at http://127.0.0.1:8000, reloads on save
+uv run mkdocs serve                 # developer docs at http://127.0.0.1:8000, reloads on save
+uv run mkdocs serve -f mkdocs.public.yml   # public site preview
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the DCO sign-off, the doc gate and the policy on AI-assisted contributions.
 
 ## Documentation
 
-The documentation is published at **<https://farevalon.github.io/jura_bot/>**, with one version per release kept for audit ([ADR-0017](docs/architecture/adr/0017-documentation-site.md)).
+The documentation is published as two sites from the same files ([ADR-0018](docs/architecture/adr/0018-separate-public-and-developer-docs.md)):
+
+- **Public site, for users, deployers and auditors:** <https://farevalon.github.io/jura_bot/>. It has the user guide, EU AI Act, data protection and risks, and models and evaluation.
+- **Developer documentation:** <https://jura-bot.readthedocs.io/>. It has everything, including architecture, ADRs, security internals, testing and the API, with one version per release kept for audit.
 
 | Topic | Where |
 |---|---|
