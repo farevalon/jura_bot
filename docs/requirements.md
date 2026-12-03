@@ -17,6 +17,8 @@ Source key: **P*n*** = prompt *n* and **Q*n*** = clarifying decision *n* in [202
 | REQ-FUN-006 | PDF and TXT documents can be uploaded and indexed. | must | P2 | arc42 §5 | phase 1 |
 | REQ-FUN-007 | Scanned PDFs are processed with OCR (German and English). | must | P2, Q1 | arc42 §5 | phase 2 |
 | REQ-FUN-008 | Documents can be replaced by newer versions; the index reflects the current version. | should | P8 | arc42 §8 | phase 2 |
+| REQ-FUN-010 | The default cloud LLM is OpenAI GPT-6 Luna (OpenRouter, ZDR). | must | 2026-12-03 session | ADR-0016 | phase 3 |
+| REQ-FUN-011 | In developer mode, a Settings dropdown offers other models, including open-weight models. In the cloud it lists only models that support ZDR and structured output; locally it lists the installed Ollama models. | must | 2026-12-03 session | ADR-0016 | phase 1, 3 |
 | REQ-FUN-009 | German and English documents and questions are supported. | must | Q1 | arc42 §2 | phase 2 |
 | **Privacy** | | | | | |
 | REQ-PRIV-001 | Pseudonymization is mandatory in both local and cloud mode and cannot be disabled. | must | P3 | ADR-0003 | phase 1 |

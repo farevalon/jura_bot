@@ -73,6 +73,7 @@ nav:
           - architecture/adr/0013-no-external-tracing.md
           - architecture/adr/0014-openrouter-with-zdr-for-cloud-llm.md
           - architecture/adr/0015-versioned-runtime-prompts.md
+          - architecture/adr/0016-default-llm-and-model-selection.md
   - EU AI Act:
       - ai-act/intended_purpose.md
       - ai-act/risk_classification.md
@@ -96,6 +97,7 @@ nav:
       - ai/monitoring.md
       - ai/model_cards/README.md
       - ai/model_cards/template.md
+      - ai/model_cards/openai-gpt-6-luna.md
       - ai/datasheets/README.md
       - ai/datasheets/template.md
       - ai/eval_reports/README.md

@@ -33,6 +33,6 @@ Each item becomes an issue. Its design goes into the destination named here; onc
 | Configuration | Documented examples; startup validation; `jura-bot doctor` | 1 | — |
 | Performance | Background ingestion with progress; configurable batch size and OCR DPI | 2 | arc42 ch. 10 |
 | Performance | **Open:** hardware targets (proposed: laptop ≥ 16 GB RAM; VM 4 vCPU / 16 GB, no GPU) | 2 | arc42 ch. 10 |
-| Models | **Open:** default models (proposed: `qwen3:8b` locally; a ZDR-capable OpenRouter model chosen in phase 3) | 2–3 | model cards |
+| Models | **Decided** (ADR-0016): the cloud default is `openai/gpt-6-luna`; developer-mode model dropdown with a ZDR filter. **Open:** the local default (proposed `qwen3:8b`), confirmed in phase 2 | 1–3 | ADR-0016, model cards |
 | RAG | **Open:** relevance threshold, citation-failure retry ratio, fuzzy-match threshold (proposed 0.9) | 2 | ADR-0007 |
 | Supply chain | Dependabot, SHA-pinned actions, signed tags, OpenSSF Scorecard | 0, 7 | — |

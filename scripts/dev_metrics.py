@@ -47,13 +47,9 @@ def git_hours(rev_range: str) -> tuple[int, float]:
 
 def session_totals(since: str | None) -> dict[str, float]:
     totals: dict[str, float] = {}
-    keys = (
-        "active_hours",
-        "input_tokens",
-        "output_tokens",
-        "cache_creation_input_tokens",
-        "cache_read_input_tokens",
-        "cost_usd",
+    buckets = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
+    keys = ("active_hours", "cost_usd") + tuple(
+        f"{prefix}{b}_tokens" for prefix in ("", "subagent_") for b in buckets
     )
     for path in sorted(SESSIONS.glob("*.md")):
         if since and path.name[:10] < since:
@@ -79,21 +75,21 @@ def main() -> int:
     rev_range = f"{args.since}..{args.until}" if args.since else args.until
     commits, hours = git_hours(rev_range)
     t = session_totals(args.sessions_since)
-    tokens_in = int(
-        t.get("input_tokens", 0)
-        + t.get("cache_creation_input_tokens", 0)
-        + t.get("cache_read_input_tokens", 0)
-    )
-    cost = f"{t['cost_usd']:.2f}" if "cost_usd" in t else "see /cost"
+
+    def tok(bucket: str) -> int:
+        return int(t.get(f"{bucket}_tokens", 0) + t.get(f"subagent_{bucket}_tokens", 0))
+
+    tokens_in = tok("input") + tok("cache_read") + tok("cache_write_5m") + tok("cache_write_1h")
+    cost = f"{t['cost_usd']:.2f}" if "cost_usd" in t else "n/a"
     print("| Metric | Value |")
     print("|---|---|")
     print(f"| Commits | {commits} |")
     print(f"| Coding hours (git estimate) | {hours} |")
     print(f"| Claude Code sessions | {int(t.get('sessions', 0))} |")
     print(f"| Claude Code active hours | {t.get('active_hours', 0):.1f} |")
-    tokens_out = int(t.get("output_tokens", 0))
+    tokens_out = tok("output")
     print(f"| Claude tokens in (incl. cache) / out | {tokens_in:,} / {tokens_out:,} |")
-    print(f"| Claude cost (USD) | {cost} |")
+    print(f"| Claude cost (USD, OpenRouter list prices, incl. subagents) | {cost} |")
     return 0
 
 

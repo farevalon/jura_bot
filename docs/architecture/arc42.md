@@ -338,6 +338,7 @@ flowchart LR
 | [0013](adr/0013-no-external-tracing.md) | No external tracing |
 | [0014](adr/0014-openrouter-with-zdr-for-cloud-llm.md) | OpenRouter with ZDR for the cloud LLM |
 | [0015](adr/0015-versioned-runtime-prompts.md) | Versioned runtime prompts |
+| [0016](adr/0016-default-llm-and-model-selection.md) | Default LLM (GPT-6 Luna) and model selection in developer mode |
 
 ---
 

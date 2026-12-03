@@ -26,7 +26,8 @@ The approved plan below contains some earlier wording that was later superseded.
 | Audit log | "metadata only" | Metadata only, in `audit.db`. Answers are not stored server-side unless the user exports them. | arc42 ch. 8 |
 | Query diagram | two first messages ("question", "legal inquiry") | "legal inquiry" only | arc42 ch. 6 |
 | Security findings | `docs/security.md` | `docs/security/` (with `pentest_reports/`) | docs/security |
-| Open values | thresholds, default models, hardware, retention periods, data-subject erasure, runtime injection detection | Open: tracked in [ROADMAP.md](https://github.com/farevalon/jura_bot/blob/main/ROADMAP.md) | ROADMAP |
+| Default cloud LLM | open (example `qwen3:14b` in a prompt header) | **`openai/gpt-6-luna`** (OpenRouter, ZDR through Azure); developer-mode dropdown with proprietary and open-weight models, filtered to ZDR and structured output (2026-12-03) | [ADR-0016](../architecture/adr/0016-default-llm-and-model-selection.md) |
+| Open values | thresholds, local default model, hardware, retention periods, data-subject erasure, runtime injection detection | Open: tracked in [ROADMAP.md](https://github.com/farevalon/jura_bot/blob/main/ROADMAP.md) | ROADMAP |
 
 ---
 

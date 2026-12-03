@@ -1,0 +1,82 @@
+# Curated model catalog for the developer-mode dropdown (ADR-0016).
+#
+# Cloud entries are OpenRouter model ids. At runtime the app keeps only entries
+# that currently have a zero-data-retention (ZDR) endpoint AND support
+# structured outputs (checked against OpenRouter's live API). No prices are stored
+# here; the UI shows live prices. Candidates were checked on 2026-12-03.
+#
+# Local entries are Ollama model names, offered as suggestions to pull; the
+# dropdown itself lists the models installed locally.
+
+[defaults]
+cloud = "openai/gpt-6-luna"
+local = "qwen3:8b"           # proposal; confirmed in phase 2 (hardware targets)
+
+# ------------------------------------------------------------------ cloud
+[[cloud]]
+id = "openai/gpt-6-luna"
+label = "OpenAI GPT-6 Luna (default)"
+group = "proprietary"
+fallback = false
+note = "ZDR endpoint on OpenRouter: Azure"
+
+[[cloud]]
+id = "openai/gpt-6-luna-pro"
+label = "OpenAI GPT-6 Luna Pro"
+group = "proprietary"
+fallback = false
+note = "ZDR endpoint on OpenRouter: Azure"
+
+[[cloud]]
+id = "mistralai/mistral-large-4-0"
+label = "Mistral Large 4"
+group = "open-weight"
+fallback = true
+note = "ZDR endpoint operated by Mistral (EU provider)"
+
+[[cloud]]
+id = "qwen/qwen3.8-27b"
+label = "Qwen 3.8 27B"
+group = "open-weight"
+fallback = false
+
+[[cloud]]
+id = "deepseek/deepseek-v4.1-flash"
+label = "DeepSeek V4.1 Flash"
+group = "open-weight"
+fallback = false
+
+[[cloud]]
+id = "google/gemma-4-31b-it"
+label = "Gemma 4 31B"
+group = "open-weight"
+fallback = false
+
+[[cloud]]
+id = "z-ai/glm-5.3"
+label = "GLM 5.3"
+group = "open-weight"
+fallback = false
+
+[[cloud]]
+id = "moonshotai/kimi-k3.1-pro"
+label = "Kimi K3.1 Pro"
+group = "open-weight"
+fallback = false
+
+# ------------------------------------------------------------------ local (Ollama)
+[[local_suggested]]
+name = "qwen3:8b"
+label = "Qwen3 8B (16 GB RAM laptops)"
+
+[[local_suggested]]
+name = "mistral-small3.2"
+label = "Mistral Small 3.2"
+
+[[local_suggested]]
+name = "gemma3:12b"
+label = "Gemma 3 12B"
+
+[[local_suggested]]
+name = "llama3.1:8b"
+label = "Llama 3.1 8B"

@@ -28,7 +28,7 @@ The cloud VM is not expected to host a capable LLM. Institutions want a choice o
 
 - A choice of models without hosting GPUs, and costs visible per user and request.
 - jura_bot depends on OpenRouter and its upstream providers honouring ZDR; this residual risk is in the risk register.
-- The default cloud model: Open – see ROADMAP.
+- The default cloud model and model selection are decided in [ADR-0016](0016-default-llm-and-model-selection.md).
 
 ## Alternatives considered
 

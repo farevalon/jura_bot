@@ -5,13 +5,23 @@ session_id: 5eba2898-7017-4c83-914e-f712d5d06784
 models: [claude-opus-5-5]
 claude_code_version: 2.1.334
 started: 2026-12-02T19:57:35.777000+00:00
-ended: 2026-12-03T10:27:02.273000+00:00
-active_hours: 1.48
-input_tokens: 158
-output_tokens: 108801
-cache_creation_input_tokens: 458274
-cache_read_input_tokens: 8859148
-cost_usd: TODO  # from /cost or `npx ccusage session`
+ended: 2026-12-03T11:06:55.051000+00:00
+active_hours: 2.14
+input_tokens: 212
+output_tokens: 131767
+cache_read_tokens: 14615374
+cache_write_5m_tokens: 0
+cache_write_1h_tokens: 498771
+subagents: 2
+subagent_input_tokens: 54
+subagent_output_tokens: 83000
+subagent_cache_read_tokens: 1941099
+subagent_cache_write_5m_tokens: 202874
+subagent_cache_write_1h_tokens: 0
+cost_usd: 12.61
+cost_usd_main: 9.55
+cost_usd_subagents: 3.06
+pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-03
 outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0015, branch feat/foundation (phase 0 PR)]
 reviewed_by: TODO
 ---
@@ -19,8 +29,8 @@ reviewed_by: TODO
 # Session record: initial-design
 
 > Curated and redacted export of a Claude Code session (`scripts/export_session.py`).
-> The user prompts are verbatim: they are the specification. Token counts exclude
-> subagents. The raw transcript is not committed.
+> The user prompts are verbatim: they are the specification. Token counts and cost
+> cover the main session and its subagents. The raw transcript is not committed.
 
 ## User prompts (verbatim)
 
@@ -112,6 +122,24 @@ Use D, D has 45GB
 Use D
 ```
 
+### P14 — 2026-12-03T10:38:42.517Z
+
+```text
+yes, push and open the PR
+```
+
+### P15 — 2026-12-03T10:47:33.307Z
+
+```text
+1. Accept them as documented, time-limited exceptions
+```
+
+### P16 — 2026-12-03T11:05:44.322Z
+
+```text
+2. the cost can be calculated from the pricing in openrouter
+```
+
 ## Clarifying questions and decisions
 
 | # | Question | Options offered | Answer |
@@ -130,5 +158,5 @@ Use D
 - **Requirements:** [docs/requirements.md](../../requirements.md). The P*n* and Q*n* identifiers above are the sources of each REQ id.
 - **Decisions:** [ADR-0001 … ADR-0015](../../architecture/adr/README.md).
 - **Implementation:** phase 0 (open-source foundation) on branch `feat/foundation`, recorded in `CHANGELOG.md`.
-- **Two documentation subagents** wrote `docs/architecture/` and the compliance documents. Their tokens (about 207k) are not included in the counts above.
+- **Two documentation subagents** wrote `docs/architecture/` and the compliance documents. Their tokens and cost are counted separately in the front matter (`subagent_*`, `cost_usd_subagents`).
 - **Interruptions:** a full system drive stopped dependency installation on 2026-12-02. Work resumed on 2026-12-03, with the uv cache moved to drive D:.
