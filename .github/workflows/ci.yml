@@ -16,7 +16,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4  # TODO(phase 7): pin all actions by commit SHA (Dependabot keeps them current)
+      - uses: actions/checkout@v7  # TODO(phase 7): pin all actions by commit SHA (Dependabot keeps them current)
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --all-extras --frozen
       - run: uv run ruff check .
@@ -32,7 +32,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --all-extras --frozen
       - run: uv run pytest --cov --cov-report=term-missing
@@ -40,7 +40,7 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --all-extras --frozen
       - run: uv run mkdocs build --strict
@@ -51,7 +51,7 @@ jobs:
       contents: read
       pull-requests: read  # gitleaks-action lists the PR's commits to scan
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
@@ -73,7 +73,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: python3 scripts/check_docs.py --base origin/${{ github.base_ref }}
@@ -82,7 +82,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Check Signed-off-by on every commit
