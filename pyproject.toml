@@ -95,7 +95,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "N", "PTH"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # German text contains §, „“ etc.
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S105", "S106"]  # asserts; synthetic tokens are not passwords
 "scripts/**" = ["S603", "S607"]
 "setup_project.py" = ["E501", "S603"]  # bootstrap script, runs fixed commands
 
