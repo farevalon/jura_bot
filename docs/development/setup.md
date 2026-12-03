@@ -197,7 +197,8 @@ Then run the tests and preview the documentation:
 
 ```sh
 uv run pytest
-uv run mkdocs serve --livereload     # http://127.0.0.1:8000, reloads on save
+uv run mkdocs serve --livereload     # developer docs at http://127.0.0.1:8000, reloads on save
+uv run mkdocs serve -f mkdocs.public.yml   # public site (user guide, compliance)
 ```
 
 ## Troubleshooting

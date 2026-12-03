@@ -18,7 +18,7 @@ uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 uv run jura-bot doctor --install-models
 ```
 
-Preview the documentation with `uv run mkdocs serve`; it reloads when you save a file.
+Preview the documentation with `uv run mkdocs serve` (developer documentation, everything) or `uv run mkdocs serve -f mkdocs.public.yml` (public site). Both reload when you save a file. Pages in `docs/user_guide/` are for non-programmers: describe what jura_bot does in plain language and never name models, providers or libraries. `tests/unit/test_user_docs.py` checks this.
 
 Checks to run before opening a pull request:
 

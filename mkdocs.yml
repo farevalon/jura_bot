@@ -1,12 +1,15 @@
-site_name: jura_bot
+# Developer documentation: the COMPLETE site, versioned per release on Read the Docs
+# (.readthedocs.yaml). The public subset for users and auditors is built from the same
+# files by mkdocs.public.yml and published on GitHub Pages (ADR-0018).
+site_name: jura_bot – developer documentation
 site_description: Privacy-first legal RAG assistant
-site_url: https://farevalon.github.io/jura_bot/
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://jura-bot.readthedocs.io/en/latest/"]
 repo_url: https://github.com/farevalon/jura_bot
 repo_name: farevalon/jura_bot
 edit_uri: edit/main/docs/
 copyright: "© 2026 The jura_bot contributors · EUPL-1.2"
 
-# Decision record: docs/architecture/adr/0017-documentation-site.md
+# Decision records: docs/architecture/adr/0017-documentation-site.md, 0018-separate-public-and-developer-docs.md
 # Keep the plugin set small: Material for MkDocs is in maintenance mode, and a
 # later move to its successor (Zensical) is easier with fewer plugins.
 
@@ -47,6 +50,7 @@ markdown_extensions:
   - abbr
   - admonition
   - attr_list
+  - def_list
   - md_in_html
   - tables
   - toc:
@@ -84,9 +88,13 @@ plugins:
           paths: [src]
 
 extra:
-  version:
-    provider: mike
-    default: latest
+  site: developer
+  public_docs_url: https://farevalon.github.io/jura_bot/
+  developer_docs_url: https://jura-bot.readthedocs.io/en/latest/
+  social:
+    - icon: material/account-group
+      link: https://farevalon.github.io/jura_bot/
+      name: Public site (user guide, compliance)
   status:
     draft: Draft, not yet reviewed
     approved: Reviewed and approved
@@ -133,6 +141,12 @@ nav:
   - User guide:
       - user_guide/index.md
       - Installation: user_guide/installation.md
+      - Asking questions: user_guide/asking-questions.md
+      - Your documents: user_guide/documents.md
+      - Privacy: user_guide/privacy.md
+      - Limits and good practice: user_guide/limits.md
+      - FAQ: user_guide/faq.md
+      - Glossary: user_guide/glossary.md
   - Development:
       - Developer setup: development/setup.md
       - Session records:
@@ -169,6 +183,7 @@ nav:
           - architecture/adr/0015-versioned-runtime-prompts.md
           - architecture/adr/0016-default-llm-and-model-selection.md
           - architecture/adr/0017-documentation-site.md
+          - architecture/adr/0018-separate-public-and-developer-docs.md
       - API reference: reference/api.md
   - Compliance:
       - EU AI Act:

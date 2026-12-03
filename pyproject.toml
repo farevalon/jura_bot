@@ -63,12 +63,12 @@ Homepage = "https://github.com/farevalon/jura_bot"
 Repository = "https://github.com/farevalon/jura_bot"
 Issues = "https://github.com/farevalon/jura_bot/issues"
 Changelog = "https://github.com/farevalon/jura_bot/blob/main/CHANGELOG.md"
-Documentation = "https://farevalon.github.io/jura_bot/"
+Documentation = "https://jura-bot.readthedocs.io/"
+"User guide" = "https://farevalon.github.io/jura_bot/"
 
 [dependency-groups]
 dev = [
     "bandit>=1.8",
-    "mike>=2.1",
     "mkdocs-git-revision-date-localized-plugin>=1.3",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.27",

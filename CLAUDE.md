@@ -36,8 +36,9 @@ uv run pytest -m eval                         # LLM evaluation (needs Ollama), p
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 uv run bandit -q -r src -c pyproject.toml
 uv run reuse lint                             # every file needs SPDX info (headers in .py, REUSE.toml for the rest)
-uv run mkdocs build --strict                  # docs site; broken links fail
-uv run mkdocs serve                           # live preview at http://127.0.0.1:8000
+uv run mkdocs build --strict                  # developer docs (Read the Docs); broken links fail
+uv run mkdocs build --strict -f mkdocs.public.yml   # public site (GitHub Pages)
+uv run mkdocs serve [-f mkdocs.public.yml]    # live preview at http://127.0.0.1:8000
 pwsh scripts/setup-dev-windows.ps1 -WhatIf    # Windows dev env on D: (dry run; -Undo reverts)
 uv run python scripts/check_docs.py --base origin/main   # doc gate
 ```
@@ -68,7 +69,13 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
 
 ## Documentation rules
 
-- **Docs site** (ADR-0017): published to GitHub Pages with `mike` by `.github/workflows/docs.yml` (`dev` from main, `X.Y` + `latest` from tags). Every new page must be added to the `nav` in `mkdocs.yml` (the strict build fails otherwise). Root files (CHANGELOG, CONTRIBUTING, SECURITY) are included through `docs/project/*.md` and `scripts/mkdocs_hooks.py`, never copied. Keep the plugin set small (Material reaches end of life on 2027-05-05).
+- **Two docs sites from one source** (ADR-0018):
+  - **Public site** (GitHub Pages, `mkdocs.public.yml`, deployed by `.github/workflows/docs.yml`): the user guide, `ai-act/`, `governance/`, `ai/`, licensing and the security policy. Developer folders are excluded, and `scripts/mkdocs_hooks.py` rewrites links to them into Read the Docs URLs.
+  - **Developer documentation** (Read the Docs, `mkdocs.yml` + `.readthedocs.yaml`): everything, one version per release.
+  - **Adding a page:** put it in the `nav` of `mkdocs.yml`, and also in `mkdocs.public.yml` if it is public. The strict build fails otherwise.
+  - **The user guide** (`docs/user_guide/`) is plain language for non-programmers: never name models, providers or libraries (`tests/unit/test_user_docs.py`), but always say that answers are AI-generated and not legal advice.
+  - **Root files** (CHANGELOG, CONTRIBUTING, SECURITY) are included through `docs/project/*.md` and the hook, never copied.
+  - **Keep the plugin set small:** Material reaches end of life on 2027-05-05.
 - **Developer setup:** `docs/development/setup.md` is the single source; README and CONTRIBUTING only link to it.
 - **Design records:** `docs/design/0001-initial-design.md` is **frozen**; never edit it. Record a new decision as a new ADR in `docs/architecture/adr/` (MADR template) and update arc42.
 - **Doc gate:** a change to `privacy/`, `llm/`, `rag/` or `prompts/` must also update `docs/governance/risk_register.md`, `docs/ai/system_card.md`, or add an ADR. CI enforces this.
