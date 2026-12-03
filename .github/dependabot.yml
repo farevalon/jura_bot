@@ -1,14 +1,36 @@
+# Dependency updates (see docs/architecture/cicd.md).
+# - Version updates: monthly, ONE grouped PR per ecosystem to keep review effort low.
+# - Security updates: immediate, independent of this schedule (repository setting
+#   "Dependabot security updates"); grouped per ecosystem as well.
 version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    labels: ["dependencies", "python"]
+    commit-message:
+      prefix: "build(deps)"
     groups:
-      langchain:
-        patterns: ["langchain*"]
+      python-dependencies:
+        applies-to: version-updates
+        patterns: ["*"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    labels: ["dependencies", "github_actions"]
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
   # Docker (deploy/) is added in phase 5.
