@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use jura_bot in research, please cite it as below."
+title: "jura_bot: a privacy-first legal RAG assistant"
+abstract: >-
+  Retrieval-augmented assistant for legal documents with mandatory
+  pseudonymization, code-verified citations, local (Ollama) and cloud
+  (OpenRouter) deployment, and documentation following EU AI Act recommendations.
+type: software
+authors:
+  - name: "The jura_bot contributors"
+repository-code: "https://github.com/farevalon/jura_bot"
+license: EUPL-1.2
+version: 0.1.0
+date-released: "2026-12-03"
+keywords:
+  - retrieval-augmented generation
+  - legal informatics
+  - pseudonymization
+  - GDPR
+  - EU AI Act

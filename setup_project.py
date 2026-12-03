@@ -26,7 +26,7 @@ DEPENDENCIES = [
     "python-docx",
     "reportlab",
     "requests",
-    "streamlit"
+    "streamlit",
 ]
 
 # (marketplace source, plugin id)
@@ -77,8 +77,9 @@ def main() -> None:
     # Claude Code plugins (project scope -> .claude/settings.json).
     # Non-fatal: these fail harmlessly if the marketplace/plugin is already installed.
     for marketplace, plugin in CLAUDE_PLUGINS:
-        run("claude", "plugin", "marketplace", "add", marketplace,
-            "--scope", "project", check=False)
+        run(
+            "claude", "plugin", "marketplace", "add", marketplace, "--scope", "project", check=False
+        )
         run("claude", "plugin", "install", plugin, "--scope", "project", check=False)
 
     # --- 2. Commit everything at once ---
@@ -98,8 +99,10 @@ def main() -> None:
 
     # --- 4. Start Claude Code and run /init ---
     # /init writes CLAUDE.md after the commit above, so commit it afterwards.
-    print("\nAfter /init finishes, commit CLAUDE.md:"
-          "\n  git add CLAUDE.md && git commit -m \"Add CLAUDE.md\" && git push")
+    print(
+        "\nAfter /init finishes, commit CLAUDE.md:"
+        '\n  git add CLAUDE.md && git commit -m "Add CLAUDE.md" && git push'
+    )
     run("claude", "/init")
 
 

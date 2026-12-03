@@ -1,0 +1,66 @@
+# System card: Jura Bot
+
+**Release:** Unreleased · **Last reviewed:** 2026-12-02 · Reviewed at every minor release and when a model, provider or prompt changes (CI doc gate).
+
+## Purpose
+
+A retrieval-augmented assistant that answers legal questions and drafts structured assessments **only from the documents a user has indexed**, with verified citations. Intended purpose and exclusions: [../ai-act/intended_purpose.md](../ai-act/intended_purpose.md).
+
+## Pipeline
+
+**Ingest:** validate (size, magic bytes, page limit) → extract text (pypdf; per-page OCR with pypdfium2 + Tesseract `deu+eng` when page text is below a threshold) → **pseudonymize** (Presidio + spaCy `de_core_news_lg` / `en_core_web_lg`, custom recognizers, langdetect; consistent tokens such as `[PERSON_3]`; mapping stored in the user's encrypted vault) → chunk (legal separators: §, Art., Abs., headings; page metadata kept) → embed (bge-m3 via Ollama, in both modes) → store in the user's Chroma collection. The original file is discarded.
+
+**Assess** (`Pipeline.assess(user, inquiry)`):
+1. Pseudonymize the inquiry with the user's vault.
+2. The LLM splits the inquiry into legal issues; norms and case numbers are extracted with a regex and NER.
+3. Per issue: hybrid retrieval — BM25 and dense (bge-m3) combined with reciprocal rank fusion, reranked by a local cross-encoder (`bge-reranker-v2-m3`), with a relevance threshold.
+4. Sufficiency check: if no passage passes the threshold, the answer is "not enough basis" plus what is missing.
+5. Structured answer (`Assessment`: summary, issues with citations, conclusion, open questions, confidence) through the `PseudonymizationGuard`.
+6. Citations verified in code: each quote must occur in the cited chunk (normalised fuzzy match ≥ 0.9) on the cited page; failures are dropped and the claim flagged "unbelegt"; one regeneration above a failure threshold.
+7. Re-identify from the user's vault, after the LLM.
+8. Display with inline markers, the "Consulted documents" panel, disclaimer and AI notice. Optional DOCX/PDF export with model, prompt version and timestamp.
+
+## Data flow and trust boundary
+
+The LLM (local Ollama or OpenRouter) only ever receives tokens. Re-identification happens after the LLM in the user's session and only for tokens in that user's vault. Diagrams: `docs/architecture/c4/` and the sequence diagrams in arc42.
+
+| Mode | LLM | Embeddings | Users | Data location |
+|---|---|---|---|---|
+| Local | Ollama | Ollama (bge-m3) | one, no login | `%LOCALAPPDATA%/jura_bot` |
+| Cloud | OpenRouter (ZDR, `data_collection: deny`) | Ollama container on the VM | several, app-managed accounts | Docker volume, per-user directories |
+
+## Models
+
+See [model_cards/](model_cards/README.md). Concrete model versions: TODO (phase 2/3).
+
+## Performance
+
+TODO (phase 2): link the first eval baseline in [eval_reports/](eval_reports/README.md). Thresholds: [../testing/test_strategy.md](../testing/test_strategy.md).
+
+## Known limitations
+
+- Answers are only as good as the indexed documents; outdated or missing documents lead to wrong or incomplete assessments.
+- Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them.
+- OCR errors on poor scans affect text, citations and pseudonymization.
+- Tokens remove context (for example gender, the relationship between persons), which can lower answer quality.
+- German and English only; legal reasoning is not evaluated for other jurisdictions.
+- Fuzzy quote matching proves that the quote exists, not that it supports the claim. That is assessed by the eval (citation correctness) and by the user.
+- LLM output is non-deterministic in the cloud; reproducibility is limited to the stored model id, prompt version and documents used.
+
+## Human oversight
+
+Citations with verified quotes, "unbelegt" flags, confidence level, refusal when the basis is insufficient, a "verify against the original" disclaimer, no automated decisions, AI-literacy training. Notices: [../ai-act/transparency.md](../ai-act/transparency.md).
+
+## Logging and traceability
+
+Every answer, the usage ledger and the audit log store the prompt id, version and SHA-256, the model id, and the documents and versions used. Metadata only; no content. No external tracing service.
+
+## Risks
+
+[../governance/risk_register.md](../governance/risk_register.md).
+
+## Change history
+
+| Date | Release | Change |
+|---|---|---|
+| 2026-12-02 | Unreleased | Initial version from the design plan |

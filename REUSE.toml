@@ -1,0 +1,39 @@
+version = 1
+SPDX-PackageName = "jura_bot"
+SPDX-PackageDownloadLocation = "https://github.com/farevalon/jura_bot"
+
+# Documentation, configuration and metadata files without their own headers.
+[[annotations]]
+path = [
+    "**/*.md",
+    "**/*.toml",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.cff",
+    "**/*.txt",
+    "**/*.json",
+    ".gitignore",
+    ".gitattributes",
+    ".python-version",
+    ".pre-commit-config.yaml",
+    ".github/CODEOWNERS",
+    "src/jura_bot/py.typed",
+    "setup_project.py",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The jura_bot contributors"
+SPDX-License-Identifier = "EUPL-1.2"
+
+# Generated lockfile
+[[annotations]]
+path = "uv.lock"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The jura_bot contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Agent skills symlinked from the installed Streamlit package (Apache-2.0, not part of this project)
+[[annotations]]
+path = [".claude/skills/developing-with-streamlit/**", ".agents/skills/developing-with-streamlit/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Snowflake Inc."
+SPDX-License-Identifier = "Apache-2.0"

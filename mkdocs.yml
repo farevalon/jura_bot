@@ -1,0 +1,107 @@
+site_name: jura_bot
+site_description: Privacy-first legal RAG assistant
+repo_url: https://github.com/farevalon/jura_bot
+edit_uri: edit/main/docs/
+copyright: "© 2026 The jura_bot contributors · EUPL-1.2"
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+
+validation:
+  omitted_files: warn
+  absolute_links: info
+  unrecognized_links: warn
+  anchors: warn
+
+exclude_docs: |
+  development/sessions/*.jsonl
+
+nav:
+  - Home: index.md
+  - Requirements: requirements.md
+  - Design:
+      - design/0001-initial-design.md
+  - Architecture:
+      - arc42: architecture/arc42.md
+      - C4 context: architecture/c4/context.md
+      - C4 containers: architecture/c4/containers.md
+      - C4 components: architecture/c4/components.md
+      - Data model: architecture/data_model.md
+      - CI/CD: architecture/cicd.md
+      - ADRs:
+          - architecture/adr/README.md
+          - architecture/adr/template.md
+          - architecture/adr/0001-record-architecture-decisions.md
+          - architecture/adr/0002-python-3-12.md
+          - architecture/adr/0003-mandatory-pseudonymization-in-all-modes.md
+          - architecture/adr/0004-pseudonymize-before-embedding-and-llm.md
+          - architecture/adr/0005-ollama-embeddings-on-vm.md
+          - architecture/adr/0006-chroma-collection-per-user.md
+          - architecture/adr/0007-hybrid-retrieval-and-code-verified-citations.md
+          - architecture/adr/0008-app-managed-auth-argon2id.md
+          - architecture/adr/0009-envelope-encryption-for-vault.md
+          - architecture/adr/0010-caddy-reverse-proxy-tls.md
+          - architecture/adr/0011-eupl-1-2-and-dco.md
+          - architecture/adr/0012-pypi-package-with-extras.md
+          - architecture/adr/0013-no-external-tracing.md
+          - architecture/adr/0014-openrouter-with-zdr-for-cloud-llm.md
+          - architecture/adr/0015-versioned-runtime-prompts.md
+          - architecture/adr/0016-default-llm-and-model-selection.md
+  - EU AI Act:
+      - ai-act/intended_purpose.md
+      - ai-act/risk_classification.md
+      - ai-act/transparency.md
+      - ai-act/ai_literacy.md
+      - ai-act/technical_documentation.md
+  - Governance:
+      - governance/risk_register.md
+      - governance/dpia.md
+      - governance/incident_log.md
+  - Security:
+      - security/threat_model.md
+      - security/key_management.md
+      - security/asvs_checklist.md
+      - security/llm_top10.md
+      - security/vulnerability_exceptions.md
+      - security/pentest_reports/README.md
+  - AI engineering:
+      - ai/system_card.md
+      - ai/prompt_registry.md
+      - ai/monitoring.md
+      - ai/model_cards/README.md
+      - ai/model_cards/template.md
+      - ai/model_cards/openai-gpt-6-luna.md
+      - ai/datasheets/README.md
+      - ai/datasheets/template.md
+      - ai/eval_reports/README.md
+  - Testing: testing/test_strategy.md
+  - Licensing: licensing.md
+  - Development:
+      - development/sessions/2026-12-02-initial-design.md
