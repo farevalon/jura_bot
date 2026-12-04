@@ -16,6 +16,13 @@ from jura_bot.storage.paths import DataPaths
 SPACY_MODELS = ("de_core_news_lg", "en_core_web_lg")
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Create the parent of ``--basetemp`` (``.tmp/pytest``); pytest creates only the leaf."""
+    basetemp = config.option.basetemp
+    if basetemp:
+        Path(basetemp).resolve().parent.mkdir(parents=True, exist_ok=True)
+
+
 def _nlp_available() -> bool:
     import spacy.util
 
