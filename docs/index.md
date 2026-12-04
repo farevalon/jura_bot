@@ -2,7 +2,7 @@
 
 jura_bot answers legal questions from **your own documents** and returns a structured assessment with verified citations. **Pseudonymization is mandatory:** no original personal data ever reaches an AI model.
 
-> **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources.
+> **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. Read the full [disclaimer](project/disclaimer.md).
 
 <div class="grid cards" markdown>
 

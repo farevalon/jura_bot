@@ -15,7 +15,7 @@
 
 > **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so are the privacy core (pseudonymization, the encrypted per-user vault, the guard in front of every model) ingestion (`jura-bot ingest` indexes PDF and TXT files, with OCR for scans) and the assessment (`jura-bot ask "…"` answers from your documents with citations verified in code). The evaluation and the app follow. See [ROADMAP.md](ROADMAP.md).
 >
-> **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)).
+> **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)). It is provided "as is", without warranty; read the full [disclaimer](DISCLAIMER.md).
 
 ## How it works
 

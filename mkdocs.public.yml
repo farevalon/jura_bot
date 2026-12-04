@@ -137,6 +137,7 @@ nav:
       - ai/eval_reports/README.md
       - ai/monitoring.md
   - About:
+      - Disclaimer: project/disclaimer.md
       - Licensing: licensing.md
       - Report a security issue: project/security.md
       - "Developer documentation ↗": https://jura-bot.readthedocs.io/en/latest/

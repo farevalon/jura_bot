@@ -33,6 +33,7 @@ REPO_BLOB = "https://github.com/farevalon/jura_bot/blob/main/"
 INCLUDED = {
     "CHANGELOG.md": "changelog.md",
     "CONTRIBUTING.md": "contributing.md",
+    "DISCLAIMER.md": "disclaimer.md",
     "SECURITY.md": "security.md",
 }
 _INCLUDE = re.compile(r'^--8<-- "([A-Z]+\.md)"\s*$', re.MULTILINE)
