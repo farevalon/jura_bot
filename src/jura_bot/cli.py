@@ -3,7 +3,8 @@
 """Command-line interface: ``jura-bot <command>``.
 
 ``doctor`` and ``version`` (phase 0); ``ingest``, ``documents`` and ``reindex``
-(phase 1b), ``ask`` (phase 1c). ``users``, ``keys`` and ``eval`` follow (see ROADMAP.md).
+(phase 1b), ``ask`` (phase 1c), ``eval run`` (phase 1d). ``users`` and ``keys`` follow
+(see ROADMAP.md).
 
 Heavy modules (NLP, Chroma) are imported inside the commands, so ``doctor`` stays fast.
 """
@@ -288,6 +289,44 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_run(args: argparse.Namespace) -> int:
+    from jura_bot.config import Settings
+    from jura_bot.eval.report import fmt
+    from jura_bot.eval.runner import SUITES, run
+    from jura_bot.log import configure_logging
+
+    settings = Settings()
+    configure_logging(settings.log_level)
+    suites = SUITES if args.suite == "all" else tuple(args.suite.split(","))
+    models = [m for m in (args.models or "").split(",") if m] or None
+    command = " ".join(
+        ["uv run jura-bot eval run", f"--suite {args.suite}"]
+        + ([f"--models {args.models}"] if args.models else [])
+        + ([f"--limit {args.limit}"] if args.limit else [])
+    )
+    result = run(
+        settings,
+        out_dir=args.out,
+        suites=suites,
+        models=models,
+        limit=args.limit,
+        operator=args.operator,
+        command=command.strip(),
+        write_report=not args.no_report,
+        progress=lambda msg: print(f"  {msg}", flush=True),
+    )
+    for suite in result.suites:
+        for check in suite.checks:
+            mark = "PASS" if check.passed else "FAIL"
+            print(
+                f"[{mark}] {suite.name}: {check.name} = {fmt(check.value)} "
+                f"({check.op} {fmt(check.threshold)})"
+            )
+    if not args.no_report:
+        print(f"report: {args.out / 'latest.md'}")
+    return 0 if result.passed else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jura-bot", description="Privacy-first legal RAG assistant"
@@ -334,6 +373,25 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--model", help="chat model id (default: settings / catalog)")
     ask.add_argument("--language", choices=("de", "en"), help="answer language")
     ask.set_defaults(func=cmd_ask)
+
+    evaluation = sub.add_parser("eval", help="evaluate the models on synthetic datasets")
+    eval_sub = evaluation.add_subparsers(dest="eval_command", required=True)
+    eval_run = eval_sub.add_parser(
+        "run", help="run the suites and write reports/evaluation/latest.md"
+    )
+    eval_run.add_argument(
+        "--suite",
+        default="all",
+        help="all, or a comma-separated list of: pseudonymization, retrieval, generation",
+    )
+    eval_run.add_argument("--models", help="comma-separated chat model ids to compare")
+    eval_run.add_argument("--limit", type=int, help="first N cases per dataset (quick check)")
+    eval_run.add_argument("--out", type=Path, default=Path("reports/evaluation"))
+    eval_run.add_argument("--operator", default="unspecified", help="who ran it (report)")
+    eval_run.add_argument(
+        "--no-report", action="store_true", help="do not update latest.md and history.csv"
+    )
+    eval_run.set_defaults(func=cmd_eval_run)
     return parser
 
 

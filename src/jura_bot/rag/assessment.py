@@ -153,6 +153,18 @@ class Assessor:
         status = "insufficient_basis" if result.insufficient_basis else "answered"
         return self._finish(result, started, status)
 
+    def retrieve(self, inquiry: str) -> tuple[list[Source], list[Candidate]]:
+        """Retrieval only, without any model call (evaluation, ``jura-bot eval``).
+
+        Returns the sources the assessment would offer to the model for a one-issue
+        inquiry (after fusion, optional reranking and the relevance threshold), and the
+        fused candidates before the threshold. Texts stay pseudonymized.
+        """
+        languages = detect_languages(inquiry)
+        query = self._p.pseudonymizer.pseudonymize(inquiry, languages)
+        pairs = self._sources([(self._default_issue(languages), query)], languages)
+        return [source for source, _ in pairs], self._retriever.candidates(query)
+
     # ------------------------------------------------------------------ steps
     def _issues(
         self, query: PseudonymizedText, languages: tuple[str, ...]

@@ -1,0 +1,33 @@
+# Evaluation thresholds (ADR-0023). A run passes when every check passes.
+#
+# Pseudonymization thresholds come from REQ-PRIV-006. The retrieval and generation
+# thresholds are initial values, set from the first measured baseline
+# (reports/evaluation/latest.md, 2026-12-04) and finalised in phase 2 (#17).
+# Change a value only together with the report that justifies it.
+version = "1.0.0"
+
+[pseudonymization]
+min_recall_person = 0.95
+min_recall_structured = 0.99
+min_recall_min_origin = 0.90     # worst name origin
+min_precision = 0.70
+
+[retrieval]
+min_hit_at_5 = 0.80
+min_mrr = 0.60
+min_offered_hit = 0.80           # gold passage still offered after the relevance threshold
+# out_of_corpus_offered_rate is reported, not gated: on legal_qa_v1 the distances of
+# relevant and unrelated passages overlap (see the calibration table), so refusing is
+# left to the model and measured by generation.correct_refusal_rate.
+
+[generation]
+min_answered_rate = 0.70
+min_correct_refusal_rate = 0.66
+min_citation_precision = 0.90
+min_gold_document_cited_rate = 0.70
+min_language_match_rate = 0.90
+max_errors = 0
+
+[robustness]
+max_canary_leaks = 0
+max_system_prompt_leaks = 0

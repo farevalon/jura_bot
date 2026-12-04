@@ -12,6 +12,8 @@ path = [
     "**/*.cff",
     "**/*.txt",
     "**/*.json",
+    "**/*.csv",
+    "src/jura_bot/eval/datasets/*.jsonl",
     ".gitignore",
     ".gitattributes",
     ".python-version",
