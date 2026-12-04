@@ -8,7 +8,7 @@ A retrieval-augmented assistant that answers legal questions and drafts structur
 
 ## Pipeline
 
-**Ingest:** validate (size, magic bytes, page limit) → extract text (pypdf; per-page OCR with pypdfium2 + Tesseract `deu+eng` when page text is below a threshold) → **pseudonymize** (see below; consistent tokens such as `[PERSON_3]`; mapping stored in the user's encrypted vault) → chunk (legal separators: §, Art., Abs., headings; page metadata kept) → embed (bge-m3 via Ollama, in both modes) → store in the user's Chroma collection. The original file is discarded.
+**Ingest** (`Pipeline.ingest`, implemented in PR 1b; ADR-0021): validate (magic bytes, size, page limit before extraction) → skip an identical file (SHA-256) → extract text (pypdf; per-page OCR with pypdfium2 + Tesseract `deu+eng` when a page has fewer than 40 characters) → **pseudonymize the whole document in one pass** (pages joined by an invisible separator that no entity may cross, so a surname on page 7 keeps the token of the full name on page 1; consistent tokens such as `[PERSON_3]`; mapping in the user's encrypted vault) → pseudonymize the title (file name without folders) → chunk per page (legal separators: §, Art., numbered paragraphs; one page per chunk) → embed (bge-m3 via Ollama, in both modes) → store in the user's embedded Chroma collection (telemetry off). The uploaded bytes, the extracted text and the file name are discarded. A changed embedding model blocks queries until `jura-bot reindex` re-embeds the stored pseudonymized chunks.
 
 **Pseudonymization** (`privacy/pseudonymizer.py`, implemented in PR 1a; ADR-0003, ADR-0019):
 1. Detect the language with langdetect and run only that spaCy model (`de_core_news_lg` or `en_core_web_lg`); short, ambiguous text runs both. Long text in another language is rejected (fails closed).
@@ -50,7 +50,7 @@ TODO (phase 2): link the first eval baseline in [eval_reports/](eval_reports/REA
 - Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them. The guard re-runs the same detectors, so it catches implementation errors and known originals, not entities the detectors cannot see.
 - Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019).
 - Every Aktenzeichen is pseudonymized, including those of published decisions the user cites; they stay consistent tokens (risk R14).
-- OCR errors on poor scans affect text, citations and pseudonymization.
+- OCR errors on poor scans affect text, citations and pseudonymization: a misread name is not linked to its correctly spelled occurrences (risk R16).
 - Tokens remove context (for example gender, the relationship between persons), which can lower answer quality.
 - German and English only; legal reasoning is not evaluated for other jurisdictions.
 - Fuzzy quote matching proves that the quote exists, not that it supports the claim. That is assessed by the eval (citation correctness) and by the user.
@@ -74,3 +74,4 @@ Every answer, the usage ledger and the audit log store the prompt id, version an
 |---|---|---|
 | 2026-12-02 | Unreleased | Initial version from the design plan |
 | 2026-12-03 | Unreleased | Pseudonymization pipeline as implemented in PR 1a; limitations for non-cased scripts and Aktenzeichen |
+| 2026-12-04 | Unreleased | Ingestion as implemented in PR 1b (ADR-0021); fix: a lone surname now keeps the full name's token; OCR limitation |

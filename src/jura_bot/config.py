@@ -50,6 +50,19 @@ class Settings(BaseSettings):
     embedding_model: str = "bge-m3"
     reranker_enabled: bool | None = None  # None: on in cloud, off locally (see property)
 
+    # Ingestion (upload limits: docs/security/threat_model.md)
+    max_upload_mb: int = Field(default=50, ge=1, le=500)
+    max_pages: int = Field(default=1000, ge=1, le=10000)
+    ocr_min_chars: int = Field(default=40, ge=0)  # pages with less extracted text are OCRed
+    ocr_dpi: int = Field(default=300, ge=72, le=600)
+    ocr_languages: str = Field(default="deu+eng", pattern=r"^[a-z_]{3,16}(\+[a-z_]{3,16}){0,5}$")
+    tesseract_cmd: Path | None = None  # default: tesseract on PATH
+
+    # Indexing
+    chunk_size: int = Field(default=1200, ge=200, le=8000)
+    chunk_overlap: int = Field(default=150, ge=0, le=2000)
+    embedding_batch_size: int = Field(default=32, ge=1, le=512)
+
     # Interface
     ui_language: Literal["en", "de"] = "en"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -69,6 +82,12 @@ class Settings(BaseSettings):
     def _cloud_needs_kek_file(self) -> Settings:
         if self.mode == "cloud" and self.kek_file is None:
             raise ValueError("cloud mode needs JURA_KEK_FILE (the vault master key file)")
+        return self
+
+    @model_validator(mode="after")
+    def _overlap_below_size(self) -> Settings:
+        if self.chunk_overlap >= self.chunk_size:
+            raise ValueError("chunk_overlap must be smaller than chunk_size")
         return self
 
     @property

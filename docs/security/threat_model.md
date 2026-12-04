@@ -19,7 +19,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 | T | Path-traversal file names; wrong type disguised by extension | File name never used as a path (`storage/paths.py` only); magic-byte check |
 | R | User denies uploading a document | Audit log: user, time, document id and hash (metadata) |
 | I | Upload stored in clear | Originals discarded after processing; never written to logs |
-| D | Oversized files, PDF bombs, very many pages | Size, page and magic-byte limits; TODO (phase 1) concrete values |
+| D | Oversized files, PDF bombs, very many pages | Implemented (PR 1b): size limit `JURA_MAX_UPLOAD_MB` (default 50), page limit `JURA_MAX_PAGES` (default 1000) checked before text extraction, magic bytes, encrypted PDFs refused; `tests/security/test_upload_and_store.py` |
 | E | Malformed PDF exploits the parser | Maintained parsers (pypdf, pypdfium2); pip-audit; malformed-PDF tests |
 
 ## Ingestion / OCR
@@ -27,7 +27,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 | | Threat | Mitigation |
 |---|---|---|
 | T | Indirect prompt injection hidden in document text (visible, white text, OCR'd image) | Context delimited and marked untrusted; injection suite with documents |
-| I | OCR misreads a name, so it escapes pseudonymization | OCR path in the privacy suite; guard re-scan before the LLM |
+| I | OCR misreads a name, so it escapes pseudonymization | OCR text goes through the same pseudonymizer as the text layer; OCR pages are counted per document; OCR path in the evaluation suite (PR 1d); guard re-scan before the LLM (risk R16) |
 | D | OCR on huge scans exhausts CPU/RAM | Page limit; configurable DPI; background ingestion |
 | E | Tesseract / PDFium vulnerability | Pinned versions; trivy image scan |
 

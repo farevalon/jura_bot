@@ -24,6 +24,7 @@ Nothing here logs or raises with content.
 from __future__ import annotations
 
 import threading
+import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -176,7 +177,10 @@ class Pseudonymizer:
         current = text
         for _ in range(MAX_PASSES):
             detected = self._detect(current, langs)
-            spans = _resolve([*detected, *self._propagated(current, detected)])
+            # _propagated() returns every detection (names relabelled with their alias
+            # token) plus further occurrences; passing the raw detections as well let an
+            # unlabelled copy win a tie, so a lone surname got a token of its own.
+            spans = _resolve(self._propagated(current, detected))
             if not spans:
                 break
             current = self._replace(current, spans)
@@ -358,13 +362,27 @@ def _clean(value: str) -> str:
 
 
 def _trim(text: str, span: Span) -> Span:
-    """Drop surrounding whitespace and trailing punctuation from a span."""
+    """Drop surrounding whitespace, format characters and trailing punctuation.
+
+    Format characters (category Cf, e.g. U+2063 that separates pages during ingestion)
+    are never part of an entity, so a span cannot run across a page break.
+    """
     start, end = span.start, span.end
     while start < end and not text[start].isalnum():
         start += 1
-    while end > start and text[end - 1] in " \t\r\n,;:.)(]":
+    while end > start and (
+        text[end - 1] in ",;:.)(]" or text[end - 1].isspace() or _is_format(text[end - 1])
+    ):
         end -= 1
+    if any(_is_format(c) for c in text[start:end]):  # cut at an inner separator
+        end = start + next(i for i, c in enumerate(text[start:end]) if _is_format(c))
+        while end > start and text[end - 1].isspace():
+            end -= 1
     return Span(start, end, span.entity, span.score, span.token)
+
+
+def _is_format(char: str) -> bool:
+    return unicodedata.category(char) == "Cf"
 
 
 def _overlaps(span: Span, regions: list[tuple[int, int]]) -> bool:

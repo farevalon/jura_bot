@@ -149,6 +149,7 @@ nav:
           - architecture/adr/0018-separate-public-and-developer-docs.md
           - architecture/adr/0019-multinational-name-detection.md
           - architecture/adr/0020-read-the-docs-theme-for-developer-docs.md
+          - architecture/adr/0021-document-level-pseudonymization-at-ingestion.md
   - Reference:
       - Requirements: requirements.md
       - API reference: reference/api.md

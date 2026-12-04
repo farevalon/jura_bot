@@ -8,7 +8,7 @@ jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; t
 - **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
 - **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
 
-**Status:** phase 1 of 7, PR 1a done: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py` and the `plugins/de_law` recognizer pack. Next: 1b ingestion/indexing, 1c assessment, 1d evaluation, 1e app. The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
+**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. Next: 1c assessment, 1d evaluation, 1e app. The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
 
 ## Invariants (never break these)
 
@@ -66,7 +66,8 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
   - re-identification.
 - `llm/`: provider factory, `PseudonymizationGuard` wrapping every model, and a usage/cost ledger.
 - `auth/` (cloud only): argon2id passwords, roles admin/user.
-- Name detection is layered (ADR-0019): one NER model per detected language, legal-context and pattern rules in `plugins/de_law`, propagation, the always-list. Write `regex` patterns with the Edit/Write tools, never through shell heredocs (escapes such as `` get mangled).
+- Name detection is layered (ADR-0019): one NER model per detected language, legal-context and pattern rules in `plugins/de_law`, propagation, the always-list. Write `regex` patterns with the Edit/Write tools, never through shell heredocs (escapes such as `\b` get mangled).
+- Ingestion pseudonymizes the **whole document** in one pass (pages joined by `PAGE_BREAK`, which contains U+2063; no span may cross a format character) and chunks per page (ADR-0021). Tests use `FakeEmbedder`/`FakeOcr`/`make_pdf` from `tests/conftest.py`; pytest's temp dir is `.tmp/pytest`.
 - `storage/paths.py` is the only place that resolves per-user paths. Every storage call takes `user_id`; local mode uses `user_id="local"`.
 
 ## Documentation rules

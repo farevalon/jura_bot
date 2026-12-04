@@ -23,13 +23,15 @@ Structure follows ISO/IEC 23894 and the NIST AI RMF (Map → Measure → Manage)
 | R13 | **Names in non-Latin scripts without case** (Arabic, Persian, Chinese characters …) are missed: the legal-context rules need capital letters and the spaCy models are weaker there | Medium | Critical | NER still runs; propagation and the always-list catch every later occurrence once a name is known; long text in an unsupported *language* fails closed; recall measured per name origin in the evaluation suite; a multilingual transformer detector is evaluated (ADR-0019) | Medium | Privacy maintainer | [ADR-0019](../architecture/adr/0019-multinational-name-detection.md); evaluation suite `pseudonymization` (PR 1d) |
 | R14 | **Over-pseudonymization hides legally relevant facts**: case numbers (Aktenzeichen) of cited decisions, company names, a surname shared with a common word | Medium | Medium | Norms, courts, authorities, statutes and event dates stay readable; tokens are consistent, so a cited decision stays linkable as `[CASE_NUMBER_n]`; re-identification restores originals on screen. Accepted trade-off: every Aktenzeichen is pseudonymized, because case numbers of the user's own proceedings identify parties | Low | AI/eval maintainer | `tests/privacy/test_pseudonymizer.py::test_document_is_pseudonymized_and_legal_terms_kept` |
 | R15 | **Vault compromise or misuse of a leaked vault file** | Low | Critical | Originals only as AES-256-GCM ciphertext under per-user keys; HMAC lookup with a separate subkey; AAD binds user, token and key version (rows cannot be moved between users or tokens); wrapped keys stored apart from data so backups can exclude them; crypto-shredding | Low | Security maintainer | `tests/security/test_keys_vault.py`; [../security/key_management.md](../security/key_management.md) |
+| R16 | **OCR misreads a name** on a poor scan, so it is not detected or not linked to the correctly spelled name | Medium | High | OCR text passes the same pseudonymizer as the text layer; OCR pages counted per document and shown to the user; the guard re-scans prompts; OCR cases in the evaluation suite with per-origin recall (PR 1d) | Medium | Privacy maintainer | [ADR-0021](../architecture/adr/0021-document-level-pseudonymization-at-ingestion.md); `tests/unit/test_real_backends.py` |
+| R17 | **The content hash of an uploaded file** lets someone who holds the same file confirm that it was uploaded | Low | Low | Hash stored per user in `meta.db` only, never logged in clear text with content; deleted with the document; needed for deduplication and the audit trail. Accepted | Low | Privacy maintainer | [ADR-0021](../architecture/adr/0021-document-level-pseudonymization-at-ingestion.md) |
 
 ## Candidates to assess (not yet rated)
 
 - Unbounded consumption / cost (runaway OpenRouter spend, PDF bombs) — partly covered by budgets, spending limits and upload limits.
 - Supply-chain compromise of dependencies or models — pip-audit, Dependabot, pinned digests, SBOM.
 - Language or jurisdiction bias (German vs English quality gap).
-- Embedding-model change makes collections inconsistent — model id stored per collection; a mismatch blocks queries.
+- Embedding-model change makes collections inconsistent — implemented in PR 1b: model id stored per collection, a mismatch blocks queries until `jura-bot reindex` (ADR-0021).
 
 ## Change history
 
@@ -37,3 +39,4 @@ Structure follows ISO/IEC 23894 and the NIST AI RMF (Map → Measure → Manage)
 |---|---|---|---|
 | 2026-12-02 | Unreleased | Initial seed (R01–R12) | Maintainers, Claude |
 | 2026-12-03 | Unreleased | PR 1a: R01, R02 mitigations implemented; R13–R15 added | Maintainers, Claude |
+| 2026-12-04 | Unreleased | PR 1b: R16 (OCR) and R17 (content hash) added; upload limits implemented; lone-surname token fix | Maintainers, Claude |

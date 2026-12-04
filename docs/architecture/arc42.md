@@ -343,6 +343,7 @@ flowchart LR
 | [0018](adr/0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) |
 | [0019](adr/0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin |
 | [0020](adr/0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation |
+| [0021](adr/0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks |
 
 ---
 

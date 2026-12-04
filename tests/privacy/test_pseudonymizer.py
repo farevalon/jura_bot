@@ -113,6 +113,21 @@ def test_always_list_and_known_terms_propagate(make_pseudonymizer: Make) -> None
     assert "ettelmeyer" not in out.text.lower()
 
 
+@pytest.mark.req("REQ-PRIV-001")
+def test_lone_surname_gets_the_full_names_token(make_pseudonymizer: Make) -> None:
+    # Regression (PR 1b): an unlabelled copy of the detection used to win the tie, so
+    # "Yilmaz" alone got a token of its own instead of Mehmet Yilmaz's.
+    out = make_pseudonymizer().pseudonymize(
+        "des Herrn Mehmet Yilmaz, Kläger.\n\nTatbestand\nYilmaz trägt vor.", ("de",)
+    )
+    assert out.text.count("[PERSON_1]") == 2 and "PERSON_2" not in out.text
+
+
+def test_spans_never_cross_a_format_character(make_pseudonymizer: Make) -> None:
+    out = make_pseudonymizer().pseudonymize("Kläger Hans Peter\n\n⁣\n\nZahlung.", ("de",))
+    assert "⁣" in out.text and "Hans" not in out.text
+
+
 def test_unsupported_language_fails_closed(make_pseudonymizer: Make) -> None:
     spanish = (
         "El demandante presentó una reclamación ante el tribunal por los daños sufridos "

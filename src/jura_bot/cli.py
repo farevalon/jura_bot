@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: EUPL-1.2
 """Command-line interface: ``jura-bot <command>``.
 
-Only ``doctor`` and ``version`` exist in phase 0; ``ingest``, ``ask``, ``users``,
-``migrate``, ``keys`` and ``eval`` follow in later phases (see ROADMAP.md).
+``doctor`` and ``version`` (phase 0); ``ingest``, ``documents`` and ``reindex``
+(phase 1b). ``ask``, ``users``, ``keys`` and ``eval`` follow (see ROADMAP.md).
+
+Heavy modules (NLP, Chroma) are imported inside the commands, so ``doctor`` stays fast.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from jura_bot import __version__
 
@@ -160,6 +163,77 @@ def cmd_version(_: argparse.Namespace) -> int:
     return 0
 
 
+def _pipeline(args: argparse.Namespace) -> Any:
+    from jura_bot.config import Settings
+    from jura_bot.log import configure_logging
+    from jura_bot.pipeline import Pipeline
+
+    settings = Settings()
+    configure_logging(settings.log_level)
+    return Pipeline(settings, args.user)
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    from jura_bot.ingestion.validate import UploadError
+    from jura_bot.pipeline import IngestError
+
+    pipeline = _pipeline(args)
+    failed = 0
+    for path in args.files:
+        try:
+            result = pipeline.ingest(
+                path.name,
+                path.read_bytes(),
+                doc_type=args.type,
+                valid_as_of=args.valid_as_of,
+                replaces=args.replaces,
+            )
+        except (UploadError, IngestError) as exc:
+            print(f"[FAIL] {path.name}: {exc.code}")
+            failed += 1
+            continue
+        except OSError as exc:
+            print(f"[FAIL] {path.name}: cannot read file ({type(exc).__name__})")
+            failed += 1
+            continue
+        note = " (no OCR available: some pages have no text)" if result.ocr_missing else ""
+        print(
+            f"[{result.status.upper()}] {path.name}: id {result.document_id}, "
+            f"version {result.version}, {result.pages} pages, {result.chunks} chunks, "
+            f"{result.ocr_pages} OCR{note}"
+        )
+    return 1 if failed else 0
+
+
+def cmd_documents(args: argparse.Namespace) -> int:
+    pipeline = _pipeline(args)
+    if args.delete:
+        if not pipeline.delete_document(args.delete):
+            print(f"no document with id {args.delete}")
+            return 1
+        print(f"deleted {args.delete}")
+        return 0
+    records = pipeline.documents(include_superseded=args.all)
+    if not records:
+        print("no documents indexed")
+    for r in records:
+        status = "" if r.status == "active" else f" [{r.status}]"
+        print(
+            f"{r.document_id}  v{r.version}  {r.doc_type or '-':<10}  {r.page_count:>4} p  "
+            f"{r.indexed_at[:10]}  {pipeline.display_title(r)}{status}"
+        )
+    return 0
+
+
+def cmd_reindex(args: argparse.Namespace) -> int:
+    pipeline = _pipeline(args)
+    if not pipeline.needs_reindex and not args.force:
+        print("index is up to date")
+        return 0
+    print(f"re-embedded {pipeline.reindex()} chunks")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jura-bot", description="Privacy-first legal RAG assistant"
@@ -174,6 +248,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     ver = sub.add_parser("version", help="print the installed version")
     ver.set_defaults(func=cmd_version)
+
+    user = argparse.ArgumentParser(add_help=False)
+    user.add_argument("--user", default="local", help="user id (default: local)")
+
+    ingest = sub.add_parser("ingest", parents=[user], help="index PDF or TXT documents")
+    ingest.add_argument("files", nargs="+", type=Path)
+    ingest.add_argument(
+        "--type",
+        choices=("statute", "judgment", "contract", "guideline", "commentary", "other"),
+    )
+    ingest.add_argument("--valid-as-of", metavar="YYYY-MM-DD")
+    ingest.add_argument("--replaces", metavar="DOCUMENT_ID", help="index as a new version")
+    ingest.set_defaults(func=cmd_ingest)
+
+    docs = sub.add_parser("documents", parents=[user], help="list or delete indexed documents")
+    docs.add_argument("--all", action="store_true", help="include superseded versions")
+    docs.add_argument("--delete", metavar="DOCUMENT_ID")
+    docs.set_defaults(func=cmd_documents)
+
+    reindex = sub.add_parser(
+        "reindex", parents=[user], help="re-embed all chunks after the embedding model changed"
+    )
+    reindex.add_argument("--force", action="store_true")
+    reindex.set_defaults(func=cmd_reindex)
     return parser
 
 
