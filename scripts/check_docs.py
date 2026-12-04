@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: EUPL-1.2
 """CI doc gate.
 
-If a change touches the privacy, LLM, RAG or prompt code, it must also update
-the risk register, the system card, or add an ADR. See CONTRIBUTING.md.
+1. If a change touches the privacy, LLM, RAG or prompt code, it must also update
+   the risk register, the system card, or add an ADR. See CONTRIBUTING.md.
+2. If a change touches a prompt file, the model catalog or the evaluation thresholds,
+   it must also update the evaluation report ``reports/evaluation/latest.md``
+   (``jura-bot eval run``, ADR-0023).
 
 Usage:
     uv run python scripts/check_docs.py --base origin/main
@@ -26,6 +29,19 @@ DOCS = (
     "docs/ai/system_card.md",
     "docs/architecture/adr/",
 )
+NEEDS_EVALUATION = (
+    "src/jura_bot/prompts/",
+    "src/jura_bot/llm/model_catalog.toml",
+    "src/jura_bot/eval/thresholds.toml",
+)
+EVALUATION_REPORT = "reports/evaluation/latest.md"
+
+
+def evaluation_gate(files: list[str]) -> list[str]:
+    """Files that change model behaviour although the evaluation report did not change."""
+    if EVALUATION_REPORT in files:
+        return []
+    return [f for f in files if f.startswith(NEEDS_EVALUATION)]
 
 
 def changed_files(base: str) -> list[str]:
@@ -44,14 +60,22 @@ def main() -> int:
     args = parser.parse_args()
 
     files = changed_files(args.base)
+    failed = False
+    unevaluated = evaluation_gate(files)
+    if unevaluated:
+        failed = True
+        print("doc gate FAILED: these files change model behaviour without a new evaluation:")
+        for f in unevaluated:
+            print(f"  - {f}")
+        print(f"Run `uv run jura-bot eval run` and commit {EVALUATION_REPORT}.")
     guarded = [f for f in files if f.startswith(GUARDED)]
     if not guarded:
         print("doc gate: no guarded paths changed - OK")
-        return 0
+        return 1 if failed else 0
     docs = [f for f in files if f.startswith(DOCS)]
     if docs:
         print(f"doc gate: guarded changes accompanied by {', '.join(docs)} - OK")
-        return 0
+        return 1 if failed else 0
     print("doc gate FAILED: these files change privacy/LLM/RAG/prompt behaviour:")
     for f in guarded:
         print(f"  - {f}")

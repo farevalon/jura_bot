@@ -13,7 +13,7 @@
   - **Cloud:** a server for several users, reached over HTTPS, using [OpenRouter](https://openrouter.ai) with zero data retention.
 - **PDF, scanned PDF (OCR) and TXT**, in German and English.
 
-> **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so are the privacy core (pseudonymization, the encrypted per-user vault, the guard in front of every model) ingestion (`jura-bot ingest` indexes PDF and TXT files, with OCR for scans) and the assessment (`jura-bot ask "…"` answers from your documents with citations verified in code). The evaluation and the app follow. See [ROADMAP.md](ROADMAP.md).
+> **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so are the privacy core (pseudonymization, the encrypted per-user vault, the guard in front of every model) ingestion (`jura-bot ingest` indexes PDF and TXT files, with OCR for scans) and the assessment (`jura-bot ask "…"` answers from your documents with citations verified in code) and the evaluation (`jura-bot eval run` measures name detection per name origin, retrieval, citations, refusals and prompt-injection resistance on synthetic data, and writes an [audit report](reports/evaluation/latest.md)). The app follows. See [ROADMAP.md](ROADMAP.md).
 >
 > **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)). It is provided "as is", without warranty; read the full [disclaimer](DISCLAIMER.md).
 
@@ -68,6 +68,8 @@ uv run pytest                       # unit, privacy and security tests (eval exc
 uv run pytest -m privacy            # pseudonymization guarantees, which block a release
                                     # (needs the spaCy models; JURA_REQUIRE_NLP=1 fails instead of skipping)
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # a single test
+uv run jura-bot eval run            # model evaluation on synthetic data (needs Ollama, 1-2 h)
+                                    # -> reports/evaluation/latest.md (the audit record)
 uv run ruff check . && uv run mypy src
 uv run reuse lint                   # licence compliance
 uv run mkdocs serve                 # developer docs at http://127.0.0.1:8000, reloads on save

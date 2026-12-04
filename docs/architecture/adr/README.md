@@ -26,5 +26,6 @@ ADRs use the [MADR](https://adr.github.io/madr/) format ([template](template.md)
 | [0020](0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation | Accepted | 2026-12-03 |
 | [0021](0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks | Accepted | 2026-12-04 |
 | [0022](0022-assessment-pipeline-and-segment-wise-guard.md) | Assessment pipeline: segment-wise guard, re-pseudonymized reuse, no uncited answers | Accepted | 2026-12-04 |
+| [0023](0023-evaluation-harness-and-audit-reports.md) | Evaluation harness: synthetic datasets, threshold checks, a committed audit report | Accepted | 2026-12-04 |
 
 To add an ADR, copy `template.md` to the next free number, add a row here and link it from [arc42 chapter 9](../arc42.md#9-architecture-decisions).

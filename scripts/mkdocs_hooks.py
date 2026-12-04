@@ -3,7 +3,8 @@
 """MkDocs hooks shared by both documentation sites (ADR-0017, ADR-0018).
 
 1. **Root-file includes.** ``docs/project/*.md`` contain a single line such as
-   ``--8<-- "CHANGELOG.md"``. For those pages the hook inserts the root file itself (so
+   ``--8<-- "CHANGELOG.md"`` (or ``reports/evaluation/latest.md``, the evaluation
+   report). For those pages the hook inserts the repository file itself (so
    it is never copied into ``docs/``) and rewrites its links, which are written
    relative to the repository root:
 
@@ -35,8 +36,9 @@ INCLUDED = {
     "CONTRIBUTING.md": "contributing.md",
     "DISCLAIMER.md": "disclaimer.md",
     "SECURITY.md": "security.md",
+    "reports/evaluation/latest.md": "evaluation.md",
 }
-_INCLUDE = re.compile(r'^--8<-- "([A-Z]+\.md)"\s*$', re.MULTILINE)
+_INCLUDE = re.compile(r'^--8<-- "([A-Za-z/_]+\.md)"\s*$', re.MULTILINE)
 # Markdown inline links whose target is relative (not a URL, anchor or mail address).
 _LINK = re.compile(r"\]\((?!https?://|#|mailto:)([^)\s]+)\)")
 

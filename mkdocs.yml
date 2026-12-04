@@ -152,6 +152,7 @@ nav:
           - architecture/adr/0020-read-the-docs-theme-for-developer-docs.md
           - architecture/adr/0021-document-level-pseudonymization-at-ingestion.md
           - architecture/adr/0022-assessment-pipeline-and-segment-wise-guard.md
+          - architecture/adr/0023-evaluation-harness-and-audit-reports.md
   - Reference:
       - Code map: architecture/code_map.md
       - Requirements: requirements.md
@@ -165,8 +166,12 @@ nav:
           - ai/model_cards/embedding_bge-m3.md
       - Datasheets:
           - ai/datasheets/README.md
+          - ai/datasheets/pii_corpus_v1.md
+          - ai/datasheets/legal_qa_v1.md
           - ai/datasheets/template.md
-      - Evaluation reports: ai/eval_reports/README.md
+      - Evaluation:
+          - ai/eval_reports/README.md
+          - "Evaluation: latest report": project/evaluation.md
       - ASVS checklist: security/asvs_checklist.md
       - OWASP LLM Top 10: security/llm_top10.md
       - Vulnerability exceptions: security/vulnerability_exceptions.md

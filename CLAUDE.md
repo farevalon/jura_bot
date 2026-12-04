@@ -8,7 +8,7 @@ jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; t
 - **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
 - **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
 
-**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. PR 1c: `rag/` (prompts, schemas, norms, citations, retrieval, assessment), `llm/` (client, catalog, usage), `prompts/`, `i18n/`, `Pipeline.assess`, CLI `ask`. Next: 1d evaluation, 1e app. **Find code fast:** `uv run python scripts/code_map.py` (or the "Code map" page of the developer docs). The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
+**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. PR 1c: `rag/` (prompts, schemas, norms, citations, retrieval, assessment), `llm/` (client, catalog, usage), `prompts/`, `i18n/`, `Pipeline.assess`, CLI `ask`. PR 1d: `eval/` (synthetic datasets `pii_corpus_v1` and `legal_qa_v1`, suites, thresholds, report), CLI `eval run`, `reports/evaluation/{latest.md,history.csv}`. Next: 1e app. **Find code fast:** `uv run python scripts/code_map.py` (or the "Code map" page of the developer docs). The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
 
 ## Invariants (never break these)
 
@@ -33,7 +33,8 @@ uv run pytest                                 # default run excludes -m eval
 uv run pytest tests/unit/test_cli.py::test_version_command -q   # single test
 uv run pytest -m privacy                      # pseudonymization guarantees (release-blocking)
 JURA_REQUIRE_NLP=1 uv run pytest              # fail (not skip) when the spaCy models are missing, as CI does
-uv run pytest -m eval                         # LLM evaluation (needs Ollama), phase 2+
+uv run jura-bot eval run [--suite pseudonymization] [--models a,b] [--limit 3 --no-report]
+                                              # model evaluation (needs Ollama; 1-2 h); writes reports/evaluation/latest.md
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 uv run bandit -q -r src -c pyproject.toml
 uv run reuse lint                             # every file needs SPDX info (headers in .py, REUSE.toml for the rest)
@@ -84,7 +85,8 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
   - **Keep the plugin set small:** Material reaches end of life on 2027-05-05.
 - **Developer setup:** `docs/development/setup.md` is the single source; README and CONTRIBUTING only link to it.
 - **Design records:** `docs/design/0001-initial-design.md` is **frozen**; never edit it. Record a new decision as a new ADR in `docs/architecture/adr/` (MADR template) and update arc42.
-- **Doc gate:** a change to `privacy/`, `llm/`, `rag/` or `prompts/` must also update `docs/governance/risk_register.md`, `docs/ai/system_card.md`, or add an ADR. CI enforces this.
+- **Doc gate:** a change to `privacy/`, `llm/`, `rag/` or `prompts/` must also update `docs/governance/risk_register.md`, `docs/ai/system_card.md`, or add an ADR. A change to `prompts/`, `llm/model_catalog.toml` or `eval/thresholds.toml` must also commit a new `reports/evaluation/latest.md` (`jura-bot eval run`, ADR-0023; the `run-evals` skill). CI enforces both.
+- **Evaluation datasets** (`src/jura_bot/eval/datasets/`) are synthetic and versioned: never edit a released version (`*_v1`); add `*_v2` with its datasheet.
 - **Requirements:** they live in `docs/requirements.md`. Link tests to them with `@pytest.mark.req("REQ-…")`.
 - **Before any pull request:**
   - update `.gitignore`, `README.md`, `CLAUDE.md`, `CHANGELOG.md` (with development metrics) and `CONTRIBUTORS.md`;
