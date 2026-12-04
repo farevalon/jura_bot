@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Implemented in PR 1c ([ADR-0022](0022-assessment-pipeline-and-segment-wise-guard.md)); the reranker is on in the cloud and off locally by default, and the thresholds are calibrated in PR 1d.
 
 ## Date
 

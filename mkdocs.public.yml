@@ -128,6 +128,8 @@ nav:
       - ai/system_card.md
       - ai/model_cards/README.md
       - ai/model_cards/openai-gpt-6-luna.md
+      - ai/model_cards/generator_qwen3-8b.md
+      - ai/model_cards/embedding_bge-m3.md
       - ai/model_cards/template.md
       - ai/datasheets/README.md
       - ai/datasheets/template.md

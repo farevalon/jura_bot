@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The jura_bot contributors
+# SPDX-License-Identifier: EUPL-1.2
+#
+# User-facing texts. The notice.* entries are the AI Act transparency notices; their
+# source is docs/ai-act/transparency.md and tests/unit/test_i18n.py keeps both identical.
+
+"notice.ai_interaction" = "Sie nutzen {app_name}, ein KI-System. Antworten werden von einem Sprachmodell automatisch erzeugt und können Fehler enthalten. Prüfen Sie jede Aussage anhand der angegebenen Quellen."
+"notice.ai_generated" = "KI-generiert – keine Rechtsberatung. Modell: {model_id} · Prompt: {prompt_id} v{prompt_version} · {timestamp}"
+"notice.disclaimer" = "Diese Einschätzung ist ein Entwurf zur Unterstützung Ihrer Recherche. Sie ersetzt keine Rechtsberatung und keine eigene Prüfung. Vergleichen Sie Zitate mit dem Originaldokument. Als „unbelegt\" markierte Aussagen sind durch keine Quelle gestützt."
+"notice.insufficient_basis" = "In den verfügbaren Dokumenten findet sich keine ausreichende Grundlage für eine Antwort. Es fehlt: {missing}"
+"notice.unsupported_claim" = "unbelegt"
+"notice.excluded_uses" = "{app_name} ist nicht für den Einsatz durch Gerichte oder Justizbehörden oder in deren Auftrag bestimmt, trifft keine automatisierten Entscheidungen und ersetzt keine Rechtsberatung."
+"notice.upload_privacy" = "Personenbezogene Daten werden vor der Verarbeitung pseudonymisiert. Das Sprachmodell sieht nur Platzhalter wie [PERSON_1]. Laden Sie nur Dokumente hoch, die Sie für diesen Zweck verarbeiten dürfen."
+"notice.upload_privacy_cloud" = "Die pseudonymisierten Texte werden über OpenRouter an einen Modellanbieter ohne Datenspeicherung übermittelt."
+"assessment.missing_default" = "Dokumente zur Anfrage, etwa die einschlägigen Normen, Urteile oder Verträge."
+"assessment.default_issue" = "Die Anfrage"

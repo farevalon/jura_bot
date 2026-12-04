@@ -21,6 +21,11 @@ repos:
       - id: reuse
   - repo: local
     hooks:
+      - id: control-characters
+        name: no control characters in text files
+        entry: python scripts/check_control_chars.py
+        language: system
+        types: [text]
       # ruff runs from the project venv so pre-commit and CI use the same (locked) version
       - id: ruff
         name: ruff

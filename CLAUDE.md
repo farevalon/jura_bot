@@ -8,7 +8,7 @@ jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; t
 - **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
 - **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
 
-**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. Next: 1c assessment, 1d evaluation, 1e app. The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
+**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. PR 1c: `rag/` (prompts, schemas, norms, citations, retrieval, assessment), `llm/` (client, catalog, usage), `prompts/`, `i18n/`, `Pipeline.assess`, CLI `ask`. Next: 1d evaluation, 1e app. **Find code fast:** `uv run python scripts/code_map.py` (or the "Code map" page of the developer docs). The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
 
 ## Invariants (never break these)
 
@@ -67,7 +67,9 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
 - `llm/`: provider factory, `PseudonymizationGuard` wrapping every model, and a usage/cost ledger.
 - `auth/` (cloud only): argon2id passwords, roles admin/user.
 - Name detection is layered (ADR-0019): one NER model per detected language, legal-context and pattern rules in `plugins/de_law`, propagation, the always-list. Write `regex` patterns with the Edit/Write tools, never through shell heredocs (escapes such as `\b` get mangled).
-- Ingestion pseudonymizes the **whole document** in one pass (pages joined by `PAGE_BREAK`, which contains U+2063; no span may cross a format character) and chunks per page (ADR-0021). Tests use `FakeEmbedder`/`FakeOcr`/`make_pdf` from `tests/conftest.py`; pytest's temp dir is `.tmp/pytest`.
+- Ingestion pseudonymizes the **whole document** in one pass (pages joined by `PAGE_BREAK`, which contains U+2063; no span may cross a format character) and chunks per page (ADR-0021). Tests use `FakeEmbedder`/`FakeOcr`/`make_pdf`/`FakeChatModel` from `tests/conftest.py`; pytest's temp dir is `.tmp/pytest`.
+- The assessment (ADR-0022): build prompts only with `Prompt.render()` / `PseudonymizedText.compose()` from pseudonymized parts; text from the vector store or from a model goes through the pseudonymizer again before it enters a prompt. The guard re-scans each part (`segments()`) with that part's NER `languages`. User-facing notices come from `src/jura_bot/i18n/*.toml` (`t()`), never hard-coded.
+- Write and patch code with the Write/Edit tools, not shell heredocs; `scripts/check_control_chars.py` (pre-commit) rejects control characters.
 - `storage/paths.py` is the only place that resolves per-user paths. Every storage call takes `user_id`; local mode uses `user_id="local"`.
 
 ## Documentation rules

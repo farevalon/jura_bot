@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -107,12 +108,47 @@ class VectorStore:
 
     # ---- reads
     def search(self, query: PseudonymizedText, k: int) -> list[Hit]:
+        return self.search_vector(self.embed_query(query), k)
+
+    def embed_query(self, query: PseudonymizedText) -> list[float]:
         if not isinstance(query, PseudonymizedText):
             raise PrivacyViolationError("queries must be pseudonymized")
         self._check_model()
+        return self._embedder.embed([query])[0]
+
+    def distances(self, vector: Sequence[float], chunk_ids: Sequence[str]) -> dict[str, float]:
+        """Cosine distance between ``vector`` and the stored chunks (for keyword-only hits)."""
+        if not chunk_ids:
+            return {}
+        batch: Any = self._collection.get(ids=list(chunk_ids), include=["embeddings"])
+        norm_q = math.sqrt(sum(x * x for x in vector)) or 1.0
+        result: dict[str, float] = {}
+        for chunk_id, embedding in zip(batch["ids"], batch["embeddings"], strict=True):
+            values = [float(x) for x in embedding]
+            norm_e = math.sqrt(sum(x * x for x in values)) or 1.0
+            cosine = sum(a * b for a, b in zip(vector, values, strict=True)) / (norm_q * norm_e)
+            result[chunk_id] = 1.0 - cosine
+        return result
+
+    def get(self, chunk_ids: Sequence[str]) -> list[StoredChunk]:
+        """Stored chunks in the order of ``chunk_ids`` (unknown ids are skipped)."""
+        if not chunk_ids:
+            return []
+        batch: Any = self._collection.get(ids=list(chunk_ids), include=["documents", "metadatas"])
+        found = {
+            chunk_id: StoredChunk(
+                chunk_id, str(meta["document_id"]), int(meta["page"]), int(meta["index"]), text
+            )
+            for chunk_id, text, meta in zip(
+                batch["ids"], batch["documents"], batch["metadatas"], strict=True
+            )
+        }
+        return [found[c] for c in chunk_ids if c in found]
+
+    def search_vector(self, vector: Sequence[float], k: int) -> list[Hit]:
+        self._check_model()
         if self.count() == 0:
             return []
-        vector = self._embedder.embed([query])[0]
         result: Any = self._collection.query(
             query_embeddings=[vector],
             n_results=min(k, self.count()),

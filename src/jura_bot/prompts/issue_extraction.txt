@@ -1,0 +1,26 @@
+---
+SPDX-FileCopyrightText: 2026 The jura_bot contributors
+SPDX-License-Identifier: EUPL-1.2
+id: issue_extraction
+version: 1.0.0
+date: 2026-12-04
+authors: [maintainer, Claude]
+models_tested: [qwen3:8b]
+eval_report: pending (PR 1d)
+changelog: "Initial version"
+---
+You prepare legal research. Split the user's inquiry into the distinct legal issues that must be answered, at most four.
+
+For each issue give:
+- title: a short name of the issue, in the language of the inquiry;
+- query: a search query for the user's own documents, with the relevant legal terms and any norms named in the inquiry (for example "§ 823 Abs. 1 BGB").
+
+Rules:
+- Persons, companies, addresses and other identifiers appear as tokens such as [PERSON_1] or [ORG_2]. Keep tokens exactly as they are and never guess what they stand for.
+- If the inquiry is a single question, return exactly one issue.
+- Do not answer the inquiry.
+
+INQUIRY:
+<<<
+{inquiry}
+>>>

@@ -82,6 +82,7 @@ extra_css:
 extra_javascript:
   - path: javascripts/mermaid-rtd.mjs
     type: module
+  - javascripts/code-map.js
 
 hooks:
   - scripts/mkdocs_hooks.py   # fixes links in the included root files (CHANGELOG, CONTRIBUTING, SECURITY)
@@ -150,7 +151,9 @@ nav:
           - architecture/adr/0019-multinational-name-detection.md
           - architecture/adr/0020-read-the-docs-theme-for-developer-docs.md
           - architecture/adr/0021-document-level-pseudonymization-at-ingestion.md
+          - architecture/adr/0022-assessment-pipeline-and-segment-wise-guard.md
   - Reference:
+      - Code map: architecture/code_map.md
       - Requirements: requirements.md
       - API reference: reference/api.md
       - Prompt registry: ai/prompt_registry.md
@@ -158,6 +161,8 @@ nav:
           - ai/model_cards/README.md
           - ai/model_cards/template.md
           - ai/model_cards/openai-gpt-6-luna.md
+          - ai/model_cards/generator_qwen3-8b.md
+          - ai/model_cards/embedding_bge-m3.md
       - Datasheets:
           - ai/datasheets/README.md
           - ai/datasheets/template.md

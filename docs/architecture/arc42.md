@@ -307,7 +307,7 @@ flowchart LR
 - Secrets are `SecretStr`; error pages show no configuration. No external tracing.
 
 ### 8.6 Internationalisation
-- UI strings in `ui/i18n/{de,en}.toml`, no hard-coded text; prompts in German and English; answers in the user's language.
+- UI strings in `src/jura_bot/i18n/{de,en}.toml` (core package, so the CLI and the UI share them), no hard-coded text; prompts in German and English; answers in the user's language.
 
 ### 8.7 Plugins and extensibility
 - `interfaces.py` Protocols plus entry-point groups `jura_bot.recognizers`, `jura_bot.llm_providers`, `jura_bot.vectorstores`.
@@ -344,6 +344,7 @@ flowchart LR
 | [0019](adr/0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin |
 | [0020](adr/0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation |
 | [0021](adr/0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks |
+| [0022](adr/0022-assessment-pipeline-and-segment-wise-guard.md) | Assessment pipeline: segment-wise guard, re-pseudonymized reuse, no uncited answers |
 
 ---
 

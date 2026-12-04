@@ -2,7 +2,7 @@
 
 > **Requires legal review.** This document provides structure, not legal advice. Status of AI Act harmonised standards/timelines last checked: 2026-12-02.
 
-The notices below are the source texts for the UI. In the code they live in `ui/i18n/{de,en}.toml` under the keys given here. They must not be hard-coded. When a text changes, update this file and the i18n files in the same PR.
+The notices below are the source texts for the UI. In the code they live in `src/jura_bot/i18n/{de,en}.toml` under the keys given here. They must not be hard-coded. When a text changes, update this file and the i18n files in the same PR; `tests/unit/test_rag.py::test_notices_match_the_transparency_page` fails if they differ.
 
 The language follows the UI language. Branding (the institution's name) comes from config; `{app_name}` is a placeholder.
 
