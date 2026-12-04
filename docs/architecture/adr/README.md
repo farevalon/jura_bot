@@ -24,5 +24,6 @@ ADRs use the [MADR](https://adr.github.io/madr/) format ([template](template.md)
 | [0018](0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) | Accepted | 2026-12-03 |
 | [0019](0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin | Accepted | 2026-12-03 |
 | [0020](0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation | Accepted | 2026-12-03 |
+| [0021](0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks | Accepted | 2026-12-04 |
 
 To add an ADR, copy `template.md` to the next free number, add a row here and link it from [arc42 chapter 9](../arc42.md#9-architecture-decisions).
