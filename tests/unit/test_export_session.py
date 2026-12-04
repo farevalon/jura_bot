@@ -75,8 +75,21 @@ def test_other_attachments_are_dropped(export, rec: dict[str, Any]) -> None:  # 
         _user("<system-reminder>reminder</system-reminder>"),
         _user([{"type": "tool_result", "content": "output"}]),
         {"type": "assistant", "message": {"content": "an answer"}},
+        _user("<local-command-stdout>Added rule \x1b[1mBash(x)\x1b[22m</local-command-stdout>"),
     ],
-    ids=["compact-summary", "meta", "notification", "reminder", "tool-result", "assistant"],
+    ids=[
+        "compact-summary",
+        "meta",
+        "notification",
+        "reminder",
+        "tool-result",
+        "assistant",
+        "local-command-output",
+    ],
 )
 def test_non_user_text_is_dropped(export, rec: dict[str, Any]) -> None:  # type: ignore[no-untyped-def]
     assert export._user_prompt(rec) is None
+
+
+def test_terminal_colour_codes_are_removed(export) -> None:  # type: ignore[no-untyped-def]
+    assert export._user_prompt(_user("see \x1b[1mbold\x1b[22m text")) == "see bold text"

@@ -105,6 +105,9 @@ def _records(path: Path) -> Iterator[dict[str, Any]]:
                 yield rec
 
 
+_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # terminal colour codes
+
+
 def _user_prompt(rec: dict[str, Any]) -> str | None:
     """Return the text of a genuine, human-typed prompt, or None."""
     # A message typed while the assistant was still working is stored as a
@@ -130,10 +133,20 @@ def _user_prompt(rec: dict[str, Any]) -> str | None:
     command = re.search(r"<command-name>(/[^<]+)</command-name>", text)
     if command:
         return command.group(1).strip()
-    # Harness-generated messages (notifications, reminders, agent hand-backs)
-    if text.startswith(("<task-notification>", "<system-reminder>", "Another Claude session")):
+    # Harness-generated messages (notifications, reminders, agent hand-backs) and the
+    # output of local slash commands such as /permissions (not typed by the user)
+    if text.startswith(
+        (
+            "<task-notification>",
+            "<system-reminder>",
+            "Another Claude session",
+            "<local-command-stdout>",
+            "<local-command-stderr>",
+            "<local-command-caveat>",
+        )
+    ):
         return None
-    return text
+    return _ANSI.sub("", text)
 
 
 def _add_usage(target: Usage, msg: dict[str, Any], seen: set[str]) -> None:
