@@ -13,7 +13,7 @@
   - **Cloud:** a server for several users, reached over HTTPS, using [OpenRouter](https://openrouter.ai) with zero data retention.
 - **PDF, scanned PDF (OCR) and TXT**, in German and English.
 
-> **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so are the privacy core (pseudonymization, the encrypted per-user vault, the guard in front of every model) and ingestion: `jura-bot ingest` indexes PDF and TXT files, with OCR for scans. The assessment and the app follow. See [ROADMAP.md](ROADMAP.md).
+> **Status: pre-alpha, phase 1 of 7.** The foundation is in place, and so are the privacy core (pseudonymization, the encrypted per-user vault, the guard in front of every model) ingestion (`jura-bot ingest` indexes PDF and TXT files, with OCR for scans) and the assessment (`jura-bot ask "…"` answers from your documents with citations verified in code). The evaluation and the app follow. See [ROADMAP.md](ROADMAP.md).
 >
 > **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)).
 

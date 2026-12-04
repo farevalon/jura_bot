@@ -159,3 +159,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .rst-content .highlight .vi { color: #BB60D5 } /* Name.Variable.Instance */
 .rst-content .highlight .vm { color: #BB60D5 } /* Name.Variable.Magic */
 .rst-content .highlight .il { color: #40A070 } /* Literal.Number.Integer.Long */
+
+/* ---- code map (docs/architecture/code_map.md, scripts/code_map.py) */
+.code-map #code-map-filter { width: 100%; max-width: 40em; padding: 6px 10px; border: 1px solid #ccc; border-radius: 3px; }
+.code-map #code-map-count { margin-left: 8px; color: #6a6a6a; font-size: 90%; }
+.rst-content .code-map details { background: transparent; border-left: 2px solid #e1e4e5; padding: 0 0 0 10px; margin-bottom: 6px; }
+.rst-content .code-map details > summary { font-weight: normal; padding: 3px 0; }
+.rst-content .code-map ul { margin: 2px 0 6px 0; }
+.rst-content .code-map li { list-style: none; margin-left: 12px; line-height: 1.6; }
+.rst-content .code-map li.cm-class > a code, .rst-content .code-map li.cm-def > a code { font-weight: bold; }
+.rst-content .code-map code { color: #2980b9; border: none; background: transparent; padding: 0; font-size: 90%; }

@@ -1,6 +1,6 @@
 # Prompt registry
 
-> **Generated file — TODO (phase 1).** Once the generator script exists, this file is generated from the headers of the prompt files in `src/jura_bot/prompts/` and must not be edited by hand, so it cannot drift. CI fails if it is out of date. Until then, this page describes the format.
+> **The table of current prompts is generated** at every docs build from the headers of the prompt files in `src/jura_bot/prompts/` (`scripts/code_map.py`, `prompt_registry()`), so it cannot drift. Edit the prompt files, never the table.
 
 ## Header format
 
@@ -37,7 +37,9 @@ changelog: "Initial version"
 
 ## Current prompts
 
-TODO (phase 1): generated.
+<!-- prompt-registry -->
+
+The SHA-256 covers the whole file, header included; the full hash is stored with every answer in the usage ledger and the audit log.
 
 | id | version | date | SHA-256 | models_tested | eval_report | changelog |
 |---|---|---|---|---|---|---|

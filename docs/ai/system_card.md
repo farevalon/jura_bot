@@ -17,15 +17,15 @@ A retrieval-augmented assistant that answers legal questions and drafts structur
 4. Propagate: every occurrence of a detected name, its surname alone and the form "Surname, Given" get the same token, as do terms on the user's always-list and originals already in the vault.
 5. Resolve overlaps (longest span, then highest score), replace through the vault, re-scan (at most three passes).
 
-**Assess** (`Pipeline.assess(user, inquiry)`):
-1. Pseudonymize the inquiry with the user's vault.
-2. The LLM splits the inquiry into legal issues; norms and case numbers are extracted with a regex and NER.
-3. Per issue: hybrid retrieval — BM25 and dense (bge-m3) combined with reciprocal rank fusion, reranked by a local cross-encoder (`bge-reranker-v2-m3`), with a relevance threshold.
-4. Sufficiency check: if no passage passes the threshold, the answer is "not enough basis" plus what is missing.
-5. Structured answer (`Assessment`: summary, issues with citations, conclusion, open questions, confidence) through the `PseudonymizationGuard`.
-6. Citations verified in code: each quote must occur in the cited chunk (normalised fuzzy match ≥ 0.9) on the cited page; failures are dropped and the claim flagged "unbelegt"; one regeneration above a failure threshold.
-7. Re-identify from the user's vault, after the LLM.
-8. Display with inline markers, the "Consulted documents" panel, disclaimer and AI notice. Optional DOCX/PDF export with model, prompt version and timestamp.
+**Assess** (`Pipeline.assess(inquiry)`, implemented in PR 1c; ADR-0007, ADR-0022):
+1. Pseudonymize the inquiry with the user's vault; the answer language follows the inquiry (German or English).
+2. Inquiries of 300 characters or more are split into legal issues by the LLM; a shorter inquiry is one issue. Norm references (`§ 823 Abs. 1 BGB`, `Art. 6 DSGVO`) from the inquiry are added to every search query.
+3. Per issue: hybrid retrieval — BM25 and dense (bge-m3) combined with reciprocal rank fusion (k = 60); in the cloud a local cross-encoder (`bge-reranker-v2-m3`) reranks (off locally by default); a relevance threshold applies. Retrieved passages pass through the pseudonymizer again before they reach a prompt.
+4. Sufficiency check: if no passage passes the threshold, the result is notice N4 ("not enough basis") and the LLM is not called.
+5. Structured answer (`Assessment`: summary, issues with points and citations, conclusion, open questions, confidence) from numbered sources marked as data, not instructions. Every call goes through the `PseudonymizationGuard`, which re-scans each pseudonymized part with the NER languages that produced it and searches the whole prompt for known originals.
+6. Citations verified in code: each quote must occur in the cited source (normalised rapidfuzz `partial_ratio` ≥ 90, no ellipsis) on the cited page; failures are dropped and the point flagged "unbelegt". If more than 30 % fail, or the answer has no cited points, the answer is generated once more; an answer that stays without supported points is replaced by notice N4.
+7. Re-identify from the user's vault, after the LLM and the verification.
+8. Display with inline markers, the "Consulted documents" panel, disclaimer and AI notice (CLI `jura-bot ask` since PR 1c; Streamlit UI in PR 1e). Every model call is recorded in the usage ledger (model, prompt id, version, SHA-256, tokens, latency) and every assessment in the audit log (ids and counts only). Optional DOCX/PDF export follows.
 
 ## Data flow and trust boundary
 
@@ -54,6 +54,7 @@ TODO (phase 2): link the first eval baseline in [eval_reports/](eval_reports/REA
 - Tokens remove context (for example gender, the relationship between persons), which can lower answer quality.
 - German and English only; legal reasoning is not evaluated for other jurisdictions.
 - Fuzzy quote matching proves that the quote exists, not that it supports the claim. That is assessed by the eval (citation correctness) and by the user.
+- With a local 8 B model on a laptop CPU an assessment takes several minutes (about 7 minutes in the PR 1c smoke test); smaller models are faster but weaker. Hardware targets and the local default model are decided from the evaluation (PR 1d).
 - LLM output is non-deterministic in the cloud; reproducibility is limited to the stored model id, prompt version and documents used.
 
 ## Human oversight
@@ -75,3 +76,4 @@ Every answer, the usage ledger and the audit log store the prompt id, version an
 | 2026-12-02 | Unreleased | Initial version from the design plan |
 | 2026-12-03 | Unreleased | Pseudonymization pipeline as implemented in PR 1a; limitations for non-cased scripts and Aktenzeichen |
 | 2026-12-04 | Unreleased | Ingestion as implemented in PR 1b (ADR-0021); fix: a lone surname now keeps the full name's token; OCR limitation |
+| 2026-12-04 | Unreleased | Assessment as implemented in PR 1c (ADR-0022): segment-wise guard, no uncited answers, issue extraction for long inquiries only; local latency |
