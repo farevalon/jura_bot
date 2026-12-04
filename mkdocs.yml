@@ -186,6 +186,7 @@ nav:
       - Monitoring: ai/monitoring.md
   - Project:
       - Changelog: project/changelog.md
+      - Disclaimer: project/disclaimer.md
       - Licensing: licensing.md
       - Session records:
           - development/sessions/2026-12-02-initial-design.md
