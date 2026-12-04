@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 The jura_bot contributors
+# SPDX-License-Identifier: EUPL-1.2
+#
+# User-facing texts. The notice.* entries are the AI Act transparency notices; their
+# source is docs/ai-act/transparency.md and tests/unit/test_i18n.py keeps both identical.
+
+"notice.ai_interaction" = "You are using {app_name}, an AI system. Answers are generated automatically by a language model and may contain errors. Check every statement against the sources shown."
+"notice.ai_generated" = "AI-generated – not legal advice. Model: {model_id} · Prompt: {prompt_id} v{prompt_version} · {timestamp}"
+"notice.disclaimer" = "This assessment is a draft to support your research. It does not replace legal advice or your own review. Compare quotes with the original document. Statements marked \"unsupported\" are not backed by any source."
+"notice.insufficient_basis" = "There is not enough basis in the available documents to answer. Missing: {missing}"
+"notice.unsupported_claim" = "unsupported"
+"notice.excluded_uses" = "{app_name} is not intended for use by or on behalf of courts or judicial authorities, makes no automated decisions and does not replace legal advice."
+"notice.upload_privacy" = "Personal data is pseudonymized before processing. The language model only sees placeholders such as [PERSON_1]. Upload only documents you are allowed to process for this purpose."
+"notice.upload_privacy_cloud" = "The pseudonymized texts are sent through OpenRouter to a model provider with zero data retention."
+"assessment.missing_default" = "documents relevant to the inquiry, for example the statutes, judgments or contracts it concerns."
+"assessment.default_issue" = "The inquiry"

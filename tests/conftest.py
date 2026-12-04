@@ -134,3 +134,75 @@ def make_pipeline(nlp_models: None, settings, keys: KeyManager):  # type: ignore
         return Pipeline(settings, user_id, keys=keys, **kwargs)
 
     return make
+
+
+# --------------------------------------------------------------------------- assessment
+class FakeChatModel:
+    """Records every prompt and answers from the numbered sources it is given.
+
+    mode: "good" (verbatim quotes), "bad_quote" (fabricated quotes), "no_points",
+    "insufficient", or "bad_then_good" (fabricated first, then verbatim).
+    """
+
+    def __init__(self, mode: str = "good", issues: int = 1) -> None:
+        self.model_id = "fake:chat"
+        self.mode = mode
+        self.issues = issues
+        self.calls: list[tuple[str, str, str]] = []  # (schema, system, user)
+
+    def structured(self, schema, system, user):  # type: ignore[no-untyped-def]
+        import re
+
+        from jura_bot.llm.usage import Usage
+        from jura_bot.privacy.types import PseudonymizedText
+        from jura_bot.rag.schemas import (
+            Assessment,
+            CitationRef,
+            Issue,
+            IssueAssessment,
+            IssueList,
+            Point,
+        )
+
+        assert isinstance(system, PseudonymizedText) and isinstance(user, PseudonymizedText)
+        self.calls.append((schema.__name__, system.text, user.text))
+        usage = Usage(self.model_id, tokens_in=len(user.text) // 4, tokens_out=50)
+        if schema is IssueList:
+            titles = ("Haftung nach § 823 BGB", "Mitverschulden", "Schmerzensgeld")
+            issues = [
+                Issue(title=title, query="Haftung Schadensersatz")
+                for title in titles[: self.issues]
+            ]
+            return IssueList(issues=issues), usage
+        if self.mode == "insufficient":
+            return Assessment(summary="the lease itself", insufficient_basis=True), usage
+        if self.mode == "no_points":
+            return Assessment(summary="It is probably fine.", confidence="high"), usage
+        sources = re.findall(
+            r"\[(\d+)\] Document: .*? \| Page: (\d+)\n(.*?)(?=\n\n\[\d+\] Document: |\n>>>)",
+            user.text,
+            re.S,
+        )
+        bad = self.mode == "bad_quote" or (
+            self.mode == "bad_then_good" and sum(c[0] == "Assessment" for c in self.calls) == 1
+        )
+        points = []
+        for number, page, text in sources[:2]:
+            words = " ".join(text.split()[:10])
+            quote = "Dieser Satz steht in keiner Quelle und ist frei erfunden." if bad else words
+            points.append(
+                Point(
+                    statement=f"Statement based on source {number}.",
+                    citations=[CitationRef(source=int(number), page=int(page), quote=quote)],
+                )
+            )
+        return (
+            Assessment(
+                summary="Summary of the sources.",
+                issues=[IssueAssessment(issue="Haftung", points=points)],
+                conclusion="Conclusion.",
+                open_questions=["Which damage was caused?"],
+                confidence="medium",
+            ),
+            usage,
+        )

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 """Extension points (``typing.Protocol``), discovered by :mod:`jura_bot.registry`.
 
-Phase 1a defines the privacy extension point, phase 1b OCR and embeddings; chat
-providers follow with their phases.
+Phase 1a defines the privacy extension point, phase 1b OCR and embeddings, phase 1c
+the chat model (the OpenRouter provider follows in phase 3).
 """
 
 from __future__ import annotations
@@ -60,3 +60,16 @@ class Embedder(Protocol):
     model_id: str
 
     def embed(self, texts: Sequence[PseudonymizedText]) -> list[list[float]]: ...
+
+
+@runtime_checkable
+class ChatModel(Protocol):
+    """A chat model with structured output. Always used behind ``GuardedChatModel``."""
+
+    model_id: str
+
+    def structured(
+        self, schema: type[Any], system: PseudonymizedText, user: PseudonymizedText
+    ) -> tuple[Any, Any]:
+        """Return ``(parsed schema instance, Usage)``."""
+        ...

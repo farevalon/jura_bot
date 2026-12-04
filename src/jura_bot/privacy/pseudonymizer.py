@@ -184,7 +184,7 @@ class Pseudonymizer:
             if not spans:
                 break
             current = self._replace(current, spans)
-        return _mint(current)
+        return _mint(current, languages=langs)
 
     def residual_entities(self, text: str, languages: Sequence[str] | None = None) -> Counter[str]:
         """Entity types (no content) still detectable in already pseudonymized text."""
@@ -196,6 +196,10 @@ class Pseudonymizer:
         for span in self._known_spans(text):
             found[self._token_type(span.entity)] += 1
         return found
+
+    def known_entities(self, text: str) -> Counter[str]:
+        """Entity types (no content) of vault originals and always-list terms in ``text``."""
+        return Counter(self._token_type(s.entity) for s in self._known_spans(text))
 
     # ---- detection
     def _detect(self, text: str, languages: Iterable[str]) -> list[Span]:

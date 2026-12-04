@@ -7,7 +7,8 @@ Ingestion (arc42 §6): validate -> deduplicate -> extract text (OCR per page if 
 metadata-only audit record. The uploaded bytes, the extracted text and the original
 file name are never stored, embedded or logged (ADR-0004, data_model.md).
 
-The assessment (``assess``) follows in PR 1c.
+The assessment (``assess``, PR 1c) runs every model call through the
+``PseudonymizationGuard``, whatever model is configured or injected.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from functools import cached_property
-from typing import Literal, LiteralString
+from typing import TYPE_CHECKING, Literal, LiteralString
 
 from jura_bot.config import Settings
 from jura_bot.indexing.bm25 import Bm25Index
@@ -28,7 +29,10 @@ from jura_bot.indexing.vectorstore import VectorStore
 from jura_bot.ingestion.loaders import PageText, load
 from jura_bot.ingestion.ocr import TesseractOcr
 from jura_bot.ingestion.validate import validate_upload
-from jura_bot.interfaces import Embedder, OcrEngine, RecognizerPack
+from jura_bot.interfaces import ChatModel, Embedder, OcrEngine, RecognizerPack
+from jura_bot.llm.client import GuardedChatModel, chat_model
+from jura_bot.llm.guard import PseudonymizationGuard
+from jura_bot.llm.usage import UsageLedger
 from jura_bot.log import get_logger
 from jura_bot.privacy.keys import FileKekProvider, KeyManager, KeyringKekProvider
 from jura_bot.privacy.pseudonymizer import (
@@ -41,6 +45,9 @@ from jura_bot.privacy.vault import Vault
 from jura_bot.storage.audit import AuditLog
 from jura_bot.storage.meta import DOC_TYPES, DocumentRecord, MetaStore
 from jura_bot.storage.paths import LOCAL_USER, DataPaths
+
+if TYPE_CHECKING:
+    from jura_bot.rag.schemas import AssessmentResult
 
 log = get_logger(__name__)
 
@@ -92,6 +99,7 @@ class Pipeline:
         embedder: Embedder | None = None,
         ocr: OcrEngine | None = None,
         packs: Sequence[RecognizerPack] | None = None,
+        llm: ChatModel | None = None,
     ) -> None:
         self.settings = settings
         self.user_id = user_id
@@ -109,9 +117,11 @@ class Pipeline:
             tesseract_cmd=settings.tesseract_cmd,
         )
         self._packs = packs
+        self._llm = llm
         self._bm25: Bm25Index | None = None
         self.meta = MetaStore(self._paths)
         self.audit = AuditLog(self._data)
+        self.usage = UsageLedger(self._data)
 
     def __repr__(self) -> str:
         return f"Pipeline(user_id={self.user_id!r}, mode={self.settings.mode!r})"
@@ -127,6 +137,30 @@ class Pipeline:
     @cached_property
     def store(self) -> VectorStore:
         return VectorStore(self._paths, self._embedder)
+
+    # ------------------------------------------------------------------ assess
+    def assess(
+        self,
+        inquiry: str,
+        *,
+        model_id: str | None = None,
+        language: Literal["de", "en"] | None = None,
+    ) -> AssessmentResult:
+        """Structured assessment from the user's documents, re-identified for the owner."""
+        from jura_bot.rag.assessment import Assessor
+        from jura_bot.rag.retrieval import CrossEncoderReranker
+
+        raw = self._llm if self._llm is not None and model_id is None else None
+        model = raw or chat_model(self.settings, model_id)
+        guarded = GuardedChatModel(model, PseudonymizationGuard(self.pseudonymizer))
+        reranker = (
+            CrossEncoderReranker(self.settings.reranker_model)
+            if self.settings.use_reranker
+            else None
+        )
+        return Assessor(self, guarded, usage=self.usage, reranker=reranker).assess(
+            inquiry, language=language
+        )
 
     # ------------------------------------------------------------------ ingest
     def ingest(

@@ -63,6 +63,21 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=150, ge=0, le=2000)
     embedding_batch_size: int = Field(default=32, ge=1, le=512)
 
+    # Retrieval and assessment (thresholds calibrated against the eval baseline, ADR-0007)
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    retrieval_candidates: int = Field(default=30, ge=5, le=200)  # per search, before fusion
+    retrieval_per_issue: int = Field(default=6, ge=1, le=30)
+    max_passages: int = Field(default=12, ge=1, le=40)
+    max_issues: int = Field(default=4, ge=1, le=10)
+    issue_extraction_min_chars: int = Field(default=300, ge=0)  # shorter: one issue
+    rrf_k: int = Field(default=60, ge=1)
+    dense_max_distance: float = Field(default=0.65, gt=0, le=2)  # cosine distance
+    rerank_min_score: float = Field(default=0.3, ge=0, le=1)
+    citation_min_score: float = Field(default=90.0, ge=50, le=100)  # rapidfuzz partial_ratio
+    citation_retry_ratio: float = Field(default=0.3, ge=0, le=1)
+    llm_num_ctx: int = Field(default=16384, ge=2048)
+    llm_timeout_s: float = Field(default=600.0, gt=0)
+
     # Interface
     ui_language: Literal["en", "de"] = "en"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

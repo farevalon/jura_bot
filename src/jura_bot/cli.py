@@ -3,7 +3,7 @@
 """Command-line interface: ``jura-bot <command>``.
 
 ``doctor`` and ``version`` (phase 0); ``ingest``, ``documents`` and ``reindex``
-(phase 1b). ``ask``, ``users``, ``keys`` and ``eval`` follow (see ROADMAP.md).
+(phase 1b), ``ask`` (phase 1c). ``users``, ``keys`` and ``eval`` follow (see ROADMAP.md).
 
 Heavy modules (NLP, Chroma) are imported inside the commands, so ``doctor`` stays fast.
 """
@@ -234,6 +234,60 @@ def cmd_reindex(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ask(args: argparse.Namespace) -> int:
+    from datetime import UTC, datetime
+
+    from jura_bot.i18n import t
+    from jura_bot.indexing.vectorstore import ReindexRequiredError
+    from jura_bot.rag.assessment import AssessmentError
+
+    pipeline = _pipeline(args)
+    lang = args.language or pipeline.settings.ui_language
+    print(t("notice.ai_interaction", lang), end="\n\n")
+    try:
+        result = pipeline.assess(args.question, model_id=args.model, language=args.language)
+    except (AssessmentError, ReindexRequiredError) as exc:
+        print(f"[FAIL] {getattr(exc, 'code', type(exc).__name__)}")
+        return 1
+    lang = result.language
+    system_id = f"assessment_system.{lang}"
+    print(
+        t(
+            "notice.ai_generated",
+            lang,
+            model_id=result.model_id,
+            prompt_id=system_id,
+            prompt_version=result.prompt_versions.get(system_id, "?"),
+            timestamp=datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        ),
+        end="\n\n",
+    )
+    print(result.summary, end="\n\n")
+    unsupported = t("notice.unsupported_claim", lang)
+    for issue in result.issues:
+        print(f"## {issue.issue}")
+        for point in issue.points:
+            refs = ", ".join(f"[{c.source}, p. {c.page}]" for c in point.citations)
+            print(f"- {point.statement} {refs if point.supported else f'({unsupported})'}")
+        print()
+    if result.conclusion:
+        print(result.conclusion, end="\n\n")
+    for question in result.open_questions:
+        print(f"? {question}")
+    if result.consulted:
+        print("\nConsulted documents:")
+        for doc in result.consulted:
+            mark = "cited" if doc.cited else "consulted"
+            pages = ", ".join(str(p) for p in doc.pages)
+            print(f"  {doc.title} (p. {pages}) - {mark}")
+        print("\nSources:")
+        for source in result.sources:
+            print(f"  [{source.number}] {source.title}, p. {source.page}")
+    print(f"\nConfidence: {result.confidence}", end="\n\n")
+    print(t("notice.disclaimer", lang))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jura-bot", description="Privacy-first legal RAG assistant"
@@ -272,6 +326,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     reindex.add_argument("--force", action="store_true")
     reindex.set_defaults(func=cmd_reindex)
+
+    ask = sub.add_parser(
+        "ask", parents=[user], help="assess a legal question against your indexed documents"
+    )
+    ask.add_argument("question")
+    ask.add_argument("--model", help="chat model id (default: settings / catalog)")
+    ask.add_argument("--language", choices=("de", "en"), help="answer language")
+    ask.set_defaults(func=cmd_ask)
     return parser
 
 
