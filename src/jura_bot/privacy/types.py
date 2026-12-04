@@ -65,6 +65,15 @@ class PseudonymizedText:
                 raise PrivacyViolationError(f"prompt part {name!r} is not pseudonymized")
         return _mint(template.format(**{k: v.text for k, v in parts.items()}))
 
+    def slice(self, start: int, end: int) -> PseudonymizedText:
+        """A part of this text; a substring of pseudonymized text is still pseudonymized."""
+        return _mint(self._text[start:end])
+
+    def split(self, separator: LiteralString) -> list[PseudonymizedText]:
+        if not separator:
+            raise ValueError("empty separator")
+        return [_mint(part) for part in self._text.split(separator)]
+
     @staticmethod
     def join(separator: LiteralString, parts: list[PseudonymizedText]) -> PseudonymizedText:
         if not all(isinstance(p, PseudonymizedText) for p in parts):

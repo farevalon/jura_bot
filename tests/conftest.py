@@ -52,3 +52,78 @@ def make_pseudonymizer(
         return Pseudonymizer(Vault(data.user(user_id), keys))
 
     return make
+
+
+# --------------------------------------------------------------------------- ingestion
+class FakeEmbedder:
+    """Deterministic bag-of-words vectors; refuses raw strings like the real embedder."""
+
+    def __init__(self, model_id: str = "fake:hash-64") -> None:
+        self.model_id = model_id
+        self.calls = 0
+
+    def embed(self, texts):  # type: ignore[no-untyped-def]
+        import hashlib
+
+        from jura_bot.indexing.embeddings import require_pseudonymized
+
+        self.calls += 1
+        vectors = []
+        for text in require_pseudonymized(texts):
+            vector = [0.0] * 64
+            for word in text.casefold().split():
+                vector[hashlib.sha256(word.encode()).digest()[0] % 64] += 1.0
+            vectors.append(vector if any(vector) else [1.0] + [0.0] * 63)
+        return vectors
+
+
+class FakeOcr:
+    def __init__(self, text: str = "", available: bool = True) -> None:
+        self.text = text
+        self._available = available
+        self.requested: list[int] = []
+
+    def available(self) -> bool:
+        return self._available
+
+    def pdf_pages(self, data, indices):  # type: ignore[no-untyped-def]
+        self.requested.extend(indices)
+        return dict.fromkeys(indices, self.text)
+
+
+def make_pdf(pages: list[str]) -> bytes:
+    """A text PDF, one string per page (reportlab, synthetic content only)."""
+    import io
+
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    buffer = io.BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=A4)
+    for text in pages:
+        y = 800
+        for line in text.splitlines() or [""]:
+            pdf.drawString(50, y, line)
+            y -= 14
+        pdf.showPage()
+    pdf.save()
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def settings(tmp_path: Path):  # type: ignore[no-untyped-def]
+    from jura_bot.config import Settings
+
+    return Settings(data_dir=tmp_path / "data", chunk_size=400, chunk_overlap=40)
+
+
+@pytest.fixture
+def make_pipeline(nlp_models: None, settings, keys: KeyManager):  # type: ignore[no-untyped-def]
+    from jura_bot.pipeline import Pipeline
+
+    def make(user_id: str = "alice", **kwargs):  # type: ignore[no-untyped-def]
+        kwargs.setdefault("embedder", FakeEmbedder())
+        kwargs.setdefault("ocr", FakeOcr(available=False))
+        return Pipeline(settings, user_id, keys=keys, **kwargs)
+
+    return make

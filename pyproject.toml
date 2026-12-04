@@ -117,7 +117,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers -m 'not eval'"
+addopts = "-ra --strict-markers -m 'not eval' --basetemp=.tmp/pytest"
 markers = [
     "unit: fast isolated tests",
     "privacy: pseudonymization guarantees (release-blocking)",
