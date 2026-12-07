@@ -1,8 +1,8 @@
 # Evaluation thresholds (ADR-0023). A run passes when every check passes.
 #
 # Pseudonymization thresholds come from REQ-PRIV-006. The retrieval and generation
-# thresholds are initial values, set from the first measured baseline
-# (reports/evaluation/latest.md, 2026-12-04) and finalised in phase 2 (#17).
+# thresholds are initial values, set below the first measured baseline
+# (reports/evaluation/latest.md, run 2026-12-05) and finalised in phase 2 (#17).
 # Change a value only together with the report that justifies it.
 version = "1.0.0"
 

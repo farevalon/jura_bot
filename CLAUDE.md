@@ -8,7 +8,7 @@ jura_bot is a privacy-first legal RAG assistant. A user asks a legal question; t
 - **local:** a Windows laptop, Ollama for the LLM and embeddings, started from a desktop icon;
 - **cloud:** a Docker VM behind Caddy/HTTPS, several users, OpenRouter with zero data retention, embeddings computed on the VM.
 
-**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. PR 1c: `rag/` (prompts, schemas, norms, citations, retrieval, assessment), `llm/` (client, catalog, usage), `prompts/`, `i18n/`, `Pipeline.assess`, CLI `ask`. PR 1d: `eval/` (synthetic datasets `pii_corpus_v1` and `legal_qa_v1`, suites, thresholds, report), CLI `eval run`, `reports/evaluation/{latest.md,history.csv}`. Next: 1e app. **Find code fast:** `uv run python scripts/code_map.py` (or the "Code map" page of the developer docs). The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
+**Status:** phase 1 of 7. PR 1a: `config.py`, `log.py`, `storage/`, `privacy/` (keys, vault, pseudonymizer), `llm/guard.py`, `interfaces.py`, `registry.py`, `plugins/de_law`. PR 1b: `pipeline.py` (`ingest`, documents, `reindex`), `ingestion/` (validation, loaders, OCR), `indexing/` (chunking, Ollama embeddings, embedded Chroma, BM25), `storage/meta.py`, CLI `ingest`/`documents`/`reindex`. PR 1c: `rag/` (prompts, schemas, norms, citations, retrieval, assessment), `llm/` (client, catalog, usage), `prompts/`, `i18n/`, `Pipeline.assess`, CLI `ask`. PR 1d: `eval/` (synthetic datasets `pii_corpus_v1` and `legal_qa_v1`, suites, thresholds, report), CLI `eval run`/`eval report`, `reports/evaluation/{latest.md,history.csv}` (first baseline 2026-12-05: 13 of 15 checks pass; the pseudonymization gaps are the next fix). Next: 1e app. **Find code fast:** `uv run python scripts/code_map.py` (or the "Code map" page of the developer docs). The architecture below is the target; build it phase by phase according to `ROADMAP.md` and the phase-1 plan.
 
 ## Invariants (never break these)
 
@@ -35,6 +35,7 @@ uv run pytest -m privacy                      # pseudonymization guarantees (rel
 JURA_REQUIRE_NLP=1 uv run pytest              # fail (not skip) when the spaCy models are missing, as CI does
 uv run jura-bot eval run [--suite pseudonymization] [--models a,b] [--limit 3 --no-report]
                                               # model evaluation (needs Ollama; 1-2 h); writes reports/evaluation/latest.md
+uv run jura-bot eval report reports/evaluation/runs/<ts>/results.json   # re-render the report only (no models)
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 uv run bandit -q -r src -c pyproject.toml
 uv run reuse lint                             # every file needs SPDX info (headers in .py, REUSE.toml for the rest)

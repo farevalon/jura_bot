@@ -46,7 +46,7 @@ The results must be auditable: which models (with digests), prompts (with hashes
    - failure examples (synthetic);
    - the reproduce command;
    - a sign-off table.
-   The developer site includes it as "Evaluation: latest report".
+   Both documentation sites include it as "Evaluation: latest report". When only the rendering changes, `jura-bot eval report runs/<timestamp>/results.json` re-renders the report from the recorded raw results, without calling a model, and replaces that run's rows in `history.csv` instead of adding new ones.
 5. **The doc gate also requires a new report** when a prompt file, the model catalog's defaults or the thresholds change.
 6. **CI runs the harness with fake models** (report rendering against a golden file, history, the per-model comparison, and no originals in any prompt). Real-model runs are manual or nightly from phase 2.
 7. **Not yet included:**
@@ -59,10 +59,12 @@ The results must be auditable: which models (with digests), prompts (with hashes
 
 - Changes to prompts, models or thresholds become measurable, and regressions are visible as deltas.
 - Small datasets give coarse numbers: one question is 7–11 % of a rate. The thresholds are initial values from the first baseline, to be finalised in phase 2 (#17) with larger sets.
-- The first baseline exposed findings that are tracked separately:
-  - pseudonymization gaps for some phone and address formats and for Vietnamese and Chinese surnames;
-  - overlapping cosine distances between relevant and unrelated passages, so `dense_max_distance` alone cannot decide sufficiency.
-  See [latest.md](../../project/evaluation.md).
+- The first baseline (2026-12-05, `qwen3:8b`, 13 of 15 checks pass) exposed findings that are tracked separately:
+  - pseudonymization gaps: UK postcodes, a hyphenated street, phone numbers with `00` or `+49(0)`, and short Vietnamese and Chinese surnames standing alone (risks R01, R13; fix in a follow-up PR);
+  - overlapping cosine distances between relevant and unrelated passages, so `dense_max_distance` alone cannot decide sufficiency (risk R19);
+  - a median of 450 s per assessment with the local 8 B model on a laptop CPU.
+  See the [evaluation report](../../project/evaluation.md).
+- A full local run takes about two hours on the development laptop, so it is run on demand (or scheduled overnight), not in CI.
 
 ## Alternatives considered
 

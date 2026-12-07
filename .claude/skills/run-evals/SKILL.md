@@ -16,6 +16,8 @@ Background: ADR-0023, `docs/ai/eval_reports/README.md`, datasheets in `docs/ai/d
    `JURA_LOG_LEVEL=WARNING uv run jura-bot eval run --suite all [--models a,b] --operator "<who>"`
    - Commit the code first, so the report names a clean commit (the report says so if it doesn't).
    - Use `--suite pseudonymization` alone after a change to `privacy/` or `plugins/de_law` (minutes).
+   - Background jobs in Claude Code can be stopped by a memory clean-up. For a full run, the user can schedule it overnight (Windows Task Scheduler running `uv run jura-bot eval run …` and writing a log under `.tmp/`). Never restart a stopped run without the user's OK.
+   - If only the rendering of the report changed, re-render instead of re-running: `uv run jura-bot eval report reports/evaluation/runs/<timestamp>/results.json`.
 4. **Read `reports/evaluation/latest.md`:**
    - **Checks:** every FAIL needs either a fix or a documented decision. Never loosen a threshold just to pass.
    - **Pseudonymization:**

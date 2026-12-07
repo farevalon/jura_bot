@@ -7,6 +7,8 @@ uv run jura-bot eval run                          # all suites, the default chat
 uv run jura-bot eval run --models qwen3:8b,other  # compare chat models side by side
 uv run jura-bot eval run --suite pseudonymization # one suite (minutes)
 uv run jura-bot eval run --limit 3 --no-report    # quick check, report untouched
+uv run jura-bot eval report reports/evaluation/runs/<timestamp>/results.json
+                                                  # re-render a recorded run (no models)
 ```
 
 ## Where the results go
@@ -38,4 +40,4 @@ The doc gate (`scripts/check_docs.py`) fails a pull request that changes a promp
 
 | Date | Commit | Result | Notes |
 |---|---|---|---|
-| 2026-12-04 | PR 1d | see [latest report](../../project/evaluation.md) | first baseline, `qwen3:8b` + `bge-m3` on a laptop CPU |
+| 2026-12-05 | `843ba79` (PR 1d) | FAIL, 13 of 15 checks ([report](../../project/evaluation.md)) | first baseline, `qwen3:8b` + `bge-m3` on a laptop CPU (2 h, unattended). Fails: structured-identifier recall 0.960 and worst name origin 0.75 (pseudonymization gaps, fixed in a follow-up PR). Retrieval, generation and robustness pass |
