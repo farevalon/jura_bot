@@ -9,7 +9,9 @@ is checked: datasets, suites, report rendering (golden file) and the history fil
 from __future__ import annotations
 
 import csv
+import json
 import os
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -18,7 +20,7 @@ from conftest import FakeChatModel, FakeEmbedder
 
 from jura_bot.config import Settings
 from jura_bot.eval.datasets import load_pii, load_qa
-from jura_bot.eval.report import Run, render
+from jura_bot.eval.report import Run, render, rewrite_report
 from jura_bot.eval.suites import Check, SuiteResult
 
 pytestmark = [pytest.mark.unit, pytest.mark.req("REQ-QA-001"), pytest.mark.req("REQ-PRIV-006")]
@@ -129,6 +131,7 @@ def _sample_run() -> Run:
         thresholds_version="1.0.0",
         settings={"rrf_k": 60, "dense_max_distance": 0.65},
         suites=[suite],
+        embedding_digest="sha256:9876543210fedcba",
     )
 
 
@@ -139,3 +142,27 @@ def test_report_matches_golden_file() -> None:
         GOLDEN.parent.mkdir(exist_ok=True)
         GOLDEN.write_text(text, encoding="utf-8", newline="\n")
     assert text == GOLDEN.read_text(encoding="utf-8")
+    # one model: no comparison section, and the numbering has no gap
+    assert "## 4. Results per suite" in text and "## 6. Sign-off" in text
+
+
+def test_report_can_be_rebuilt_from_results_json(tmp_path: Path) -> None:
+    sample = _sample_run()
+    data = json.loads(json.dumps(asdict(sample), default=str))  # as runner.run writes it
+    assert render(Run.from_dict(data)) == render(sample)
+
+    # results.json of runs before 2026-12-05 kept the digest inside embedding_model
+    legacy = data | {"embedding_model": "embed:y (`9876543210fe`)", "embedding_digest": ""}
+    rebuilt = Run.from_dict(legacy)
+    assert (rebuilt.embedding_model, rebuilt.embedding_digest) == ("embed:y", "9876543210fe")
+
+    out = tmp_path / "reports"
+    out.mkdir()
+    rewrite_report(out, rebuilt)
+    rewrite_report(out, rebuilt)  # re-rendering replaces the run's row, never duplicates it
+    with (out / "history.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [r["embedding_model"] for r in rows] == ["embed:y@9876543210fe"]
+    assert "| embedding model | `embed:y` | `9876543210fe` |" in (out / "latest.md").read_text(
+        encoding="utf-8"
+    )

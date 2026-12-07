@@ -34,6 +34,8 @@ secrets/
 
 # Application data - never commit user documents, vectors, vaults or databases
 data/
+# synthetic test fixtures (golden report), not app data
+!tests/unit/data/
 chroma/
 *.db
 *.sqlite

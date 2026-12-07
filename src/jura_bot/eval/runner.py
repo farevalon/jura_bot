@@ -121,8 +121,8 @@ def run(
         hardware=hardware(),
         command=command,
         models={m: _digest(digests, m) for m in chat_ids} if "generation" in suites else {},
-        embedding_model=settings.embedding_model
-        + (f" (`{d[:12]}`)" if (d := _digest(digests, settings.embedding_model)) else ""),
+        embedding_model=settings.embedding_model,
+        embedding_digest=_digest(digests, settings.embedding_model),
         prompts={p.id: (p.version, p.sha256) for p in map(load_prompt, prompt_ids())},
         datasets={"pii_corpus_v1": pii_hash, qa.id: qa.sha256},
         thresholds_version=str(limits.get("version", "?")),

@@ -327,6 +327,18 @@ def cmd_eval_run(args: argparse.Namespace) -> int:
     return 0 if result.passed else 1
 
 
+def cmd_eval_report(args: argparse.Namespace) -> int:
+    import json
+
+    from jura_bot.eval.report import Run, rewrite_report
+
+    data = json.loads(args.results.read_text(encoding="utf-8"))
+    run = Run.from_dict(data)
+    rewrite_report(args.out, run)
+    print(f"report: {args.out / 'latest.md'} (run {run.date}, commit {run.commit[:12]})")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jura-bot", description="Privacy-first legal RAG assistant"
@@ -392,6 +404,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-report", action="store_true", help="do not update latest.md and history.csv"
     )
     eval_run.set_defaults(func=cmd_eval_run)
+    eval_report = eval_sub.add_parser(
+        "report",
+        help="re-render latest.md and history.csv from a recorded run (no models are called)",
+    )
+    eval_report.add_argument(
+        "results", type=Path, help="reports/evaluation/runs/<timestamp>/results.json"
+    )
+    eval_report.add_argument("--out", type=Path, default=Path("reports/evaluation"))
+    eval_report.set_defaults(func=cmd_eval_report)
     return parser
 
 

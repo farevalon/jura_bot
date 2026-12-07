@@ -33,6 +33,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The jura_bot contributors"
 SPDX-License-Identifier = "CC0-1.0"
 
+# Raw evaluation output (git-ignored, synthetic data only); `reuse lint` on a working
+# tree with local runs would otherwise fail, because it does not skip this ignored path.
+[[annotations]]
+path = "reports/evaluation/runs/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The jura_bot contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
 # Agent skills symlinked from the installed Streamlit package (Apache-2.0, not part of this project)
 [[annotations]]
 path = [".claude/skills/developing-with-streamlit/**", ".agents/skills/developing-with-streamlit/**"]

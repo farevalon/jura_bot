@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from jura_bot.eval.suites import SuiteResult
+from jura_bot.eval.suites import Check, SuiteResult
 
 HISTORY_FIELDS = [
     "date",
@@ -71,6 +71,29 @@ class Run:
     thresholds_version: str
     settings: dict[str, Any]
     suites: list[SuiteResult] = field(default_factory=list)
+    embedding_digest: str = ""  # Ollama digest of the embedding model ("" if unknown)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Run:
+        """Rebuild a run from its ``results.json`` (``dataclasses.asdict`` output)."""
+        suites = [
+            SuiteResult(
+                name=s["name"],
+                metrics=s.get("metrics", {}),
+                groups=s.get("groups", {}),
+                checks=[Check(**c) for c in s.get("checks", [])],
+                cases=s.get("cases", []),
+                notes=s.get("notes", []),
+            )
+            for s in data.get("suites", [])
+        ]
+        values = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        values["prompts"] = {k: tuple(v) for k, v in values.get("prompts", {}).items()}
+        values["suites"] = suites
+        name, _, digest = values.get("embedding_model", "").partition(" (`")
+        if digest and not values.get("embedding_digest"):  # reports before 2026-12-05
+            values["embedding_model"], values["embedding_digest"] = name, digest.rstrip("`)")
+        return cls(**values)
 
     @property
     def passed(self) -> bool:
@@ -121,6 +144,11 @@ def _delta(current: float, previous: str | None) -> str:
 
 def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
     history = history or []
+    numbers = iter(range(1, 100))
+
+    def heading(title: str) -> str:  # numbered in order; "Model comparison" is optional
+        return f"## {next(numbers)}. {title}"
+
     out: list[str] = [
         "# Evaluation report: latest run",
         "",
@@ -132,7 +160,7 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
         f" ({sum(c.passed for s in run.suites for c in s.checks)}"
         f" of {sum(len(s.checks) for s in run.suites)} checks passed)",
         "",
-        "## 1. Run",
+        heading("Run"),
         "",
         *_table(
             ["Item", "Value"],
@@ -146,7 +174,7 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
             ],
         ),
         "",
-        "## 2. What was tested",
+        heading("What was tested"),
         "",
         *_table(
             ["Kind", "Id", "Version / digest"],
@@ -154,7 +182,13 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
                 ["chat model", f"`{k}`", f"`{_short(v)}`" if v else "–"]
                 for k, v in run.models.items()
             ]
-            + [["embedding model", f"`{run.embedding_model}`", "–"]]
+            + [
+                [
+                    "embedding model",
+                    f"`{run.embedding_model}`",
+                    f"`{_short(run.embedding_digest)}`" if run.embedding_digest else "–",
+                ]
+            ]
             + [
                 ["prompt", f"`{k}`", f"{v} · `{h[:12]}`"]
                 for k, (v, h) in sorted(run.prompts.items())
@@ -168,7 +202,7 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
             for k, v in sorted(run.settings.items())
         ),
         "",
-        "## 3. Checks",
+        heading("Checks"),
         "",
         *_table(
             ["Suite", "Metric", "Value", "Threshold", "Result"],
@@ -192,7 +226,7 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
         names = [s.name.removeprefix("generation[").removesuffix("]") for s in generations]
         keys = _KEY_METRICS["generation"] + ["tokens_in_mean", "tokens_out_mean"]
         out += [
-            "## 4. Model comparison",
+            heading("Model comparison"),
             "",
             *_table(
                 ["Metric", *[f"`{n}`" for n in names]],
@@ -201,7 +235,7 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
             "",
         ]
 
-    out += ["## 5. Results per suite", ""]
+    out += [heading("Results per suite"), ""]
     for suite in run.suites:
         base = suite.name.split("[")[0]
         model = suite.name[len(base) + 1 : -1] if "[" in suite.name else ""
@@ -233,13 +267,13 @@ def render(run: Run, history: list[dict[str, str]] | None = None) -> str:
             out += [f"> {note}", ""]
 
     out += [
-        "## 6. Reproduce",
+        heading("Reproduce"),
         "",
         "```sh",
         run.command,
         "```",
         "",
-        "## 7. Sign-off",
+        heading("Sign-off"),
         "",
         *_table(
             ["Field", "Value"],
@@ -296,7 +330,8 @@ def history_row(run: Run, model: str) -> dict[str, str]:
         "commit": run.commit[:12],
         "version": run.version,
         "chat_model": model,
-        "embedding_model": run.embedding_model,
+        "embedding_model": run.embedding_model
+        + (f"@{_short(run.embedding_digest)}" if run.embedding_digest else ""),
         "prompts": ";".join(f"{k}={v}" for k, (v, _) in sorted(run.prompts.items())),
         "datasets": ";".join(f"{k}={h[:12]}" for k, h in sorted(run.datasets.items())),
         "thresholds": run.thresholds_version,
@@ -327,3 +362,21 @@ def append_history(path: Path, run: Run) -> None:
             writer.writeheader()
         for model in run.models or {"": ""}:
             writer.writerow(history_row(run, model))
+
+
+def rewrite_report(out_dir: Path, run: Run) -> None:
+    """Re-render ``latest.md`` for a recorded run and replace its rows in ``history.csv``.
+
+    Used by ``jura-bot eval report`` when only the rendering changed: the run's own rows
+    (same date) are replaced, never duplicated, and the deltas compare with earlier runs.
+    """
+    history_path = out_dir / "history.csv"
+    others = [r for r in read_history(history_path) if r.get("date") != run.date]
+    earlier = [r for r in others if r.get("date", "") < run.date]
+    (out_dir / "latest.md").write_text(render(run, earlier), encoding="utf-8", newline="\n")
+    rows = others + [history_row(run, model) for model in run.models or {"": ""}]
+    rows.sort(key=lambda r: r.get("date", ""))
+    with history_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows({k: r.get(k, "") for k in HISTORY_FIELDS} for r in rows)
