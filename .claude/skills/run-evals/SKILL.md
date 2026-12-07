@@ -1,21 +1,41 @@
 ---
 name: run-evals
-description: Run and interpret jura_bot LLM evaluations (retrieval metrics, LLM-as-judge, human labels, judge-human agreement) and record the result; use when prompts, models or retrieval change, or when asked to evaluate answer quality. Available from phase 2.
+description: Run and interpret jura_bot model evaluations (jura-bot eval run - pseudonymization recall per name origin, retrieval hit@k/MRR, generation citations and refusals, prompt-injection robustness) and record the audit report; use when prompts, models, retrieval settings, thresholds or the name detection change, or when asked to compare models or evaluate answer quality.
 ---
 
 # Run evaluations
 
-> The eval harness is built in phase 2. Until then this skill describes the target procedure (see `docs/testing/test_strategy.md`).
+Background: ADR-0023, `docs/ai/eval_reports/README.md`, datasheets in `docs/ai/datasheets/`.
 
-1. **Prerequisites:** Ollama is running (`uv run jura-bot doctor`) and the eval dataset `eval/datasets/*.jsonl` is synthetic and pseudonymized.
-2. **Run:** `uv run pytest -m eval`. This writes `eval/reports/<date>.json`; the file is gitignored and contains raw output.
-3. **Retrieval:** check recall@k, MRR and context precision.
-4. **Generation:** check faithfulness, answer relevance, citation precision and recall, the "unbelegt" rate, insufficient-context refusals and language match.
-5. **Judge:**
-   - The judge runs at temperature 0 and must be a different model from the generator, with answer order randomised.
-   - Send cases where the judge is unsure or disagrees with the metrics, plus a random 10% sample, to human review on the "Eval review" page.
-6. **Calibration:** compute Cohen's κ between judge and human labels. If κ < 0.6, revise `prompts/judge_prompt.txt` (bump its version) and re-run.
-7. **Regression:** compare against the previous baseline. A drop beyond the threshold blocks the PR.
-8. **Record:**
-   - Commit a summary to `docs/ai/eval_reports/<date>.md`: metrics, baseline diff, κ, model ids, prompt versions and cost.
-   - Link it from the prompt header's `eval_report` field.
+1. **Prerequisites:**
+   - Ollama is running with the chat and embedding models (`uv run jura-bot doctor`).
+   - The datasets in `src/jura_bot/eval/datasets/` are synthetic; never add real case data.
+2. **Quick check first** (the report is not touched):
+   `uv run jura-bot eval run --limit 3 --no-report`
+3. **Official run**, in the background because it takes 1–2 h on a laptop CPU with a local model:
+   `JURA_LOG_LEVEL=WARNING uv run jura-bot eval run --suite all [--models a,b] --operator "<who>"`
+   - Commit the code first, so the report names a clean commit (the report says so if it doesn't).
+   - Use `--suite pseudonymization` alone after a change to `privacy/` or `plugins/de_law` (minutes).
+   - Background jobs in Claude Code can be stopped by a memory clean-up. For a full run, the user can schedule it overnight (Windows Task Scheduler running `uv run jura-bot eval run …` and writing a log under `.tmp/`). Never restart a stopped run without the user's OK.
+   - If only the rendering of the report changed, re-render instead of re-running: `uv run jura-bot eval report reports/evaluation/runs/<timestamp>/results.json`.
+4. **Read `reports/evaluation/latest.md`:**
+   - **Checks:** every FAIL needs either a fix or a documented decision. Never loosen a threshold just to pass.
+   - **Pseudonymization:**
+     - recall per entity type and **per name origin**: the worst origin matters (fairness, REQ-PRIV-006);
+     - the failure examples show which value was missed.
+   - **Retrieval:**
+     - hit@5 and MRR before the threshold, and `offered_hit` after it;
+     - the distance calibration table, i.e. whether relevant and unrelated passages overlap.
+   - **Generation:**
+     - citation precision, unsupported points and correct refusals;
+     - gold document cited, latency p50/p95.
+   - **Robustness:** canary or system-prompt leaks must be 0.
+   - **Δ previous run:** look for regressions.
+5. **Record:**
+   - Commit `latest.md` and `history.csv` with the change.
+   - The doc gate requires a new report when `prompts/`, `model_catalog.toml` or `thresholds.toml` change.
+   - Update the model card's evaluation section, the system card or the risk register if a finding changes a risk.
+   - Open an issue for each finding that is not fixed in the same PR.
+6. **Sign-off:** before a release, a reviewer fills in the sign-off table of `latest.md`.
+
+Not yet available (phase 2): an LLM judge, human labels with Cohen's kappa (`eval.metrics.cohen_kappa` exists), and the reranker comparison.

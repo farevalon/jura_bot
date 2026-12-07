@@ -345,6 +345,7 @@ flowchart LR
 | [0020](adr/0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation |
 | [0021](adr/0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks |
 | [0022](adr/0022-assessment-pipeline-and-segment-wise-guard.md) | Assessment pipeline: segment-wise guard, re-pseudonymized reuse, no uncited answers |
+| [0023](adr/0023-evaluation-harness-and-audit-reports.md) | Evaluation harness: synthetic datasets, threshold checks, a committed audit report |
 
 ---
 

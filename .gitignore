@@ -34,6 +34,8 @@ secrets/
 
 # Application data - never commit user documents, vectors, vaults or databases
 data/
+# synthetic test fixtures (golden report), not app data
+!tests/unit/data/
 chroma/
 *.db
 *.sqlite
@@ -41,14 +43,14 @@ chroma/
 *.log
 logs/
 
-# Evaluation runs (curated summaries go to docs/ai/eval_reports/)
-eval/reports/
+# Evaluation: raw run output stays local; latest.md and history.csv are committed
+reports/evaluation/runs/
 
 # Claude Code: raw session transcripts and local settings are never committed
 # (curated, redacted session records live in docs/development/sessions/)
 *.jsonl
 !tests/**/*.jsonl
-!eval/datasets/**/*.jsonl
+!src/jura_bot/eval/datasets/*.jsonl
 .claude/settings.local.json
 
 # Packaging output

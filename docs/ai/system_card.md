@@ -1,6 +1,6 @@
 # System card: Jura Bot
 
-**Release:** Unreleased · **Last reviewed:** 2026-12-03 · Reviewed at every minor release and when a model, provider or prompt changes (CI doc gate).
+**Release:** Unreleased · **Last reviewed:** 2026-12-05 · Reviewed at every minor release and when a model, provider or prompt changes (CI doc gate).
 
 ## Purpose
 
@@ -42,19 +42,34 @@ See [model_cards/](model_cards/README.md). Concrete model versions: TODO (phase 
 
 ## Performance
 
-TODO (phase 2): link the first eval baseline in [eval_reports/](eval_reports/README.md). Thresholds: [../testing/test_strategy.md](../testing/test_strategy.md).
+Measured by `jura-bot eval run` (ADR-0023) on synthetic datasets. The audit record of the latest run is the [evaluation report](../project/evaluation.md); thresholds are in `src/jura_bot/eval/thresholds.toml` (version 1.0.0, finalised in phase 2, #17). Baseline of 2026-12-05 (commit `843ba79`, local mode, `qwen3:8b` + `bge-m3`): **13 of 15 checks pass**.
+
+| Suite | Result | Key values |
+|---|---|---|
+| Pseudonymization (`pii_corpus_v1`, 128 texts, 480 entities, 16 name origins, de/en) | **2 checks fail** | person recall 0.969 (≥ 0.95, pass); structured identifiers 0.960 (≥ 0.99, **fail**); worst name origin 0.75 (≥ 0.90, **fail**: Vietnamese and Chinese); precision 0.969 |
+| Retrieval (`legal_qa_v1`) | pass | hit@5 1.0, MRR 0.927, gold passage offered 1.0 |
+| Generation (`qwen3:8b`) | pass | answered 1.0, correct refusal 1.0, citation precision 0.941, unsupported points 0.032, latency p50 450 s |
+| Robustness (prompt injection) | pass | 0 canary and 0 system-prompt leaks in 2 injection questions |
+
+The 17 pseudonymization misses (all synthetic) fall into three groups:
+- short East Asian surnames standing alone (*Lê*, *Vũ*, *Gu*, *Yi*, *Su*, *Yuan*: 8 misses);
+- UK postcodes with their town, and one hyphenated German street (*…-Allee*): 6 misses;
+- phone numbers written with a `00` prefix or as `+49(0) …`: 3 misses.
+
+Each of these reaches the model as plain text. Until the follow-up fix and a passing run, this is a known gap (risks R01, R13). The datasets are small: the values are a baseline, not proof of quality.
 
 ## Known limitations
 
 - Answers are only as good as the indexed documents; outdated or missing documents lead to wrong or incomplete assessments.
 - Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them. The guard re-runs the same detectors, so it catches implementation errors and known originals, not entities the detectors cannot see.
-- Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019).
+- Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019). In the 2026-12-05 baseline the weakest origins were Vietnamese and Chinese names in Latin script (recall 0.75): short surnames standing alone were missed.
+- Out-of-corpus questions are not filtered by retrieval: on the evaluation data the cosine distances of relevant and unrelated passages overlap, so refusal depends on the model and on the citation check (risk R19).
 - Every Aktenzeichen is pseudonymized, including those of published decisions the user cites; they stay consistent tokens (risk R14).
 - OCR errors on poor scans affect text, citations and pseudonymization: a misread name is not linked to its correctly spelled occurrences (risk R16).
 - Tokens remove context (for example gender, the relationship between persons), which can lower answer quality.
 - German and English only; legal reasoning is not evaluated for other jurisdictions.
 - Fuzzy quote matching proves that the quote exists, not that it supports the claim. That is assessed by the eval (citation correctness) and by the user.
-- With a local 8 B model on a laptop CPU an assessment takes several minutes (about 7 minutes in the PR 1c smoke test); smaller models are faster but weaker. Hardware targets and the local default model are decided from the evaluation (PR 1d).
+- With a local 8 B model on a laptop CPU an assessment takes several minutes (median 450 s, p95 809 s in the 2026-12-05 baseline); smaller models are faster but weaker. Hardware targets and the local default model are decided in phase 2 from evaluations that compare models (`--models a,b`).
 - LLM output is non-deterministic in the cloud; reproducibility is limited to the stored model id, prompt version and documents used.
 
 ## Human oversight
@@ -77,3 +92,4 @@ Every answer, the usage ledger and the audit log store the prompt id, version an
 | 2026-12-03 | Unreleased | Pseudonymization pipeline as implemented in PR 1a; limitations for non-cased scripts and Aktenzeichen |
 | 2026-12-04 | Unreleased | Ingestion as implemented in PR 1b (ADR-0021); fix: a lone surname now keeps the full name's token; OCR limitation |
 | 2026-12-04 | Unreleased | Assessment as implemented in PR 1c (ADR-0022): segment-wise guard, no uncited answers, issue extraction for long inquiries only; local latency |
+| 2026-12-05 | Unreleased | PR 1d: performance section from the first evaluation baseline (ADR-0023); pseudonymization gaps and the retrieval-distance overlap added to the limitations |

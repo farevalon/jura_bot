@@ -30,11 +30,18 @@ def suggestions(mode: Mode) -> list[dict[str, Any]]:
 
 def installed_ollama_models(base_url: str, *, timeout: float = 2.0) -> list[str]:
     """Names of the models Ollama has pulled; empty if Ollama is not reachable."""
+    return sorted(ollama_model_digests(base_url, timeout=timeout))
+
+
+def ollama_model_digests(base_url: str, *, timeout: float = 2.0) -> dict[str, str]:
+    """Model name -> content digest of the pulled models (pinning, #7); empty if unreachable."""
     if not base_url.startswith(("http://", "https://")):
-        return []
+        return {}
     try:
         with urllib.request.urlopen(f"{base_url}/api/tags", timeout=timeout) as response:  # noqa: S310  # nosec B310 - http(s) only, checked above
             payload = json.loads(response.read().decode("utf-8"))
     except (OSError, ValueError):
-        return []
-    return sorted(str(m["name"]) for m in payload.get("models", []) if "name" in m)
+        return {}
+    return {
+        str(m["name"]): str(m.get("digest", "")) for m in payload.get("models", []) if "name" in m
+    }

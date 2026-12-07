@@ -7,7 +7,7 @@
 | `unit` | `tests/unit/` | Every commit, CI | Components behave as specified with Ollama and OpenRouter faked (dependency injection): loaders, chunking, citation verification, version replacement, BM25 finds exact norm references, sufficiency refusal, config validation |
 | `privacy` | `tests/privacy/` | Every commit, CI; **must pass with zero leaks** before every commit touching ingestion, the LLM or logging | Pseudonymization works and nothing leaks: recall per entity type on the golden corpus; property-based tests; LLM spy; scans of Chroma, SQLite (except the encrypted vault) and logs; guard rejects raw `str` and PII payloads; consistency and reversibility; user B's vault cannot re-identify A's tokens; OCR path |
 | `security` | `tests/security/` | Every commit, CI | Prompt-injection suite (OWASP LLM Top 10); authN/authZ (IDOR, admin pages, lockout, session timeout, password hashing); upload attacks (oversized, wrong magic bytes, PDF bombs, path traversal, malformed PDFs); secrets (`test_secrets.py`: no secrets in logs/reprs/errors, KEK rotation, crypto-shredding, missing or world-readable secret files) |
-| `eval` | `tests/eval/` | On demand or nightly, **not** in the default run; needs Ollama | Answer quality: retrieval, generation and citation metrics, LLM-as-judge, judge–human agreement, baseline comparison |
+| `eval` (`jura-bot eval run`) | `src/jura_bot/eval/` | On demand (1–2 h locally), nightly from phase 2; **not** in the default run; needs Ollama. CI runs the harness with fake models (`tests/unit/test_eval_harness.py`) | Pseudonymization recall per entity type and name origin; retrieval hit@k, MRR, offered hit, distance calibration; generation citation precision, refusals, gold sources, language, latency; prompt-injection robustness; deltas to the previous run ([ADR-0023](../architecture/adr/0023-evaluation-harness-and-audit-reports.md)). LLM-as-judge and judge–human agreement follow in phase 2 |
 | `slow` | any | CI, may be skipped locally | Long-running tests (OCR, large fixtures, hypothesis with many examples) |
 
 Default local run: `uv run pytest -m "not eval"`. Single test example: `uv run pytest tests/privacy/test_pseudonymizer.py::test_iban_recall -q`.
@@ -23,15 +23,15 @@ Default local run: `uv run pytest -m "not eval"`. Single test example: `uv run p
 | Coverage on `src/jura_bot/privacy/` | line coverage | **≥ 85 %** |
 | Judge calibration | Cohen's kappa judge vs human | **≥ 0.6**, else revise the judge prompt |
 | Quote verification (runtime rule, tested in `unit`) | normalised fuzzy match | ≥ 0.9 and page must match |
-| Eval regression vs baseline | per metric | TODO (phase 2): set after the first baseline |
+| Evaluation checks (pseudonymization per origin, retrieval, generation, robustness) | see `src/jura_bot/eval/thresholds.toml` | every check passes; initial values from the first baseline, finalised in phase 2 (#17) |
 
 ## Eval method (summary)
 
-- Dataset: versioned JSONL golden set (question, reference answer, gold sources), curated by legal experts on pseudonymized fixtures ([../ai/datasheets/](../ai/datasheets/README.md)).
+- Datasets (phase 1d, synthetic): `pii_corpus_v1` (names from 16 origins) and `legal_qa_v1` (fictitious documents, 14 questions with gold pages) ([../ai/datasheets/](../ai/datasheets/README.md)). Phase 2 adds a larger golden set with reference answers curated by legal experts.
 - Retrieval: recall@k, MRR, context precision. Generation: faithfulness/groundedness, answer relevance, citation correctness, citation precision and recall, issue coverage, "unbelegt" rate, refusal when the context is insufficient, DE/EN language match.
 - LLM-as-judge: `prompts/judge_prompt.txt`, rubric 1–5 per criterion plus rationale, JSON output; judge differs from the generator; answer order randomised in pairwise comparisons; temperature 0; only pseudonymized data; local Ollama by default.
 - Human-as-judge: the admin-only "Eval review" page; labels in `eval/human_labels.jsonl`. Experts review all cases where the judge is unsure or disagrees with the metrics, plus a random 10 % sample.
-- Reporting: `eval/reports/<date>.json`, summarised in [../ai/eval_reports/](../ai/eval_reports/README.md) with model, prompt version and cost.
+- Reporting: `reports/evaluation/latest.md` (committed audit record) and `history.csv`; raw output in the git-ignored `reports/evaluation/runs/` ([../ai/eval_reports/](../ai/eval_reports/README.md)).
 
 ## Release-blocking gates
 

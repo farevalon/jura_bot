@@ -5,24 +5,24 @@ session_id: 5eba2898-7017-4c83-914e-f712d5d06784
 models: [claude-opus-5-5]
 claude_code_version: 2.1.334
 started: 2026-12-02T19:57:35.777000+00:00
-ended: 2026-12-04T11:03:39.485000+00:00
-active_hours: 11.66
-input_tokens: 1560
-output_tokens: 765659
-cache_read_tokens: 174831627
+ended: 2026-12-06T14:50:07.231000+00:00
+active_hours: 14.09
+input_tokens: 1890
+output_tokens: 911693
+cache_read_tokens: 203023873
 cache_write_5m_tokens: 0
-cache_write_1h_tokens: 1886585
+cache_write_1h_tokens: 2452334
 subagents: 2
 subagent_input_tokens: 54
 subagent_output_tokens: 83000
 subagent_cache_read_tokens: 1941099
 subagent_cache_write_5m_tokens: 202874
 subagent_cache_write_1h_tokens: 0
-cost_usd: 68.44
-cost_usd_main: 65.38
+cost_usd: 81.53
+cost_usd_main: 78.46
 cost_usd_subagents: 3.06
-pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-04
-outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0018, branch feat/foundation (phase 0 PR), PR #34 docs/site-and-setup, PR #35 docs/split-public-developer, PR #36 feat/core-privacy (PR 1a), PR #37 docs/rtd-theme, PR #38 feat/ingestion-indexing (PR 1b), branch feat/assessment (PR 1c)]
+pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-06
+outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0018, branch feat/foundation (phase 0 PR), PR #34 docs/site-and-setup, PR #35 docs/split-public-developer, PR #36 feat/core-privacy (PR 1a), PR #37 docs/rtd-theme, PR #38 feat/ingestion-indexing (PR 1b), PR #39 feat/assessment (PR 1c), PR #40 docs/disclaimer, branch feat/evaluation (PR 1d)]
 reviewed_by: ""
 ---
 
@@ -740,6 +740,78 @@ continue
 
 ```text
 (sent while the assistant was working) the summary md document as general possible since it will be used for other application domains : forecasting, computer vision, satellite image classification
+```
+
+### P87 — 2026-12-04T13:01:26.792Z
+
+```text
+1 yes, 2 best practice?, 3 leave. Where to put engineering-principles.md in a new project, skills?
+```
+
+### P88 — 2026-12-04T13:10:51.244Z
+
+```text
+2 follow the best practice. "For a forecasting, computer-vision or satellite-imagery project, then: invariants in CLAUDE.md, the full text under docs/, and checklists as skills. If you like, I can split the file into those three parts now; it would stay in .tmp/ so you can copy it." what would be the practice? two files?
+```
+
+### P89 — 2026-12-04T13:13:34.146Z
+
+```text
+where should be the files copied in a new project?
+```
+
+### P90 — 2026-12-04T13:15:37.088Z
+
+```text
+yes
+```
+
+### P91 — 2026-12-04T13:32:47.718Z
+
+```text
+add a disclaimer
+```
+
+### P92 — 2026-12-04T13:36:12.649Z
+
+```text
+continue
+```
+
+### P93 — 2026-12-04T13:36:20.579Z
+
+```text
+(sent while the assistant was working) add a disclaimer to the project
+```
+
+### P94 — 2026-12-04T13:52:07.401Z
+
+```text
+yes
+```
+
+### P95 — 2026-12-04T15:02:01.831Z
+
+```text
+pause now, and run the job at night
+```
+
+### P96 — 2026-12-04T15:09:06.815Z
+
+```text
+no more open PRs in repo, yes with the plan
+```
+
+### P97 — 2026-12-04T17:08:42.540Z
+
+```text
+continue
+```
+
+### P98 — 2026-12-05T16:47:15.867Z
+
+```text
+continue
 ```
 
 ## Clarifying questions and decisions

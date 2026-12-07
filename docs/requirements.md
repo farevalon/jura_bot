@@ -26,7 +26,7 @@ Source key: **P*n*** = prompt *n* and **Q*n*** = clarifying decision *n* in [202
 | REQ-PRIV-003 | Re-identification happens only after the LLM step, only in the owning user's session. | must | design | ADR-0004 | phase 2 |
 | REQ-PRIV-004 | Cloud embeddings are computed on the VM; no document text leaves the VM for indexing. | must | Q2 | ADR-0005 | phase 3 |
 | REQ-PRIV-005 | Cloud LLM calls use OpenRouter with zero data retention and data collection denied. | must | P2 | ADR-0014 | phase 3 |
-| REQ-PRIV-006 | Pseudonymization recall ≥ 0.99 for structured identifiers and ≥ 0.95 for names, organisations and addresses on the golden corpus. | must | P3 | test strategy | phase 2 |
+| REQ-PRIV-006 | Pseudonymization recall ≥ 0.99 for structured identifiers and ≥ 0.95 for names, organisations and addresses on the golden corpus. | must | P3 | test strategy, ADR-0023 | phase 1d: measured by `jura-bot eval run` (`pii_corpus_v1`, per entity type and name origin); harness tested in `tests/unit/test_eval_harness.py`; gate finalised in phase 2 |
 | **Deployment & usability** | | | | | |
 | REQ-DEP-001 | Local mode runs on a Windows laptop with Ollama and starts from a desktop icon. | must | P2 | arc42 §7 | phase 6 |
 | REQ-DEP-002 | Cloud mode runs on a VM with Docker, behind a reverse proxy with HTTPS. | must | P2 | ADR-0010 | phase 5 |
@@ -37,7 +37,7 @@ Source key: **P*n*** = prompt *n* and **Q*n*** = clarifying decision *n* in [202
 | REQ-SEC-003 | Prompt-injection, security and penetration tests exist and pass before release. | must | P3 | llm_top10, ASVS | phase 4–5 |
 | REQ-SEC-004 | Keys and secrets are managed according to docs/security/key_management.md. | must | P10 | ADR-0009 | phase 4 |
 | **Quality, evaluation & traceability** | | | | | |
-| REQ-QA-001 | LLM evaluation combines LLM-as-judge, human-as-judge and a hybrid calibration. | must | P3 | test strategy | phase 2 |
+| REQ-QA-001 | LLM evaluation combines LLM-as-judge, human-as-judge and a hybrid calibration. | must | P3 | test strategy, ADR-0023 | phase 1d: code metrics, report and history (`jura-bot eval run`, `tests/unit/test_eval_harness.py`, `test_eval_metrics.py`); judge and human labels phase 2 |
 | REQ-QA-002 | Every answer records model id, prompt id/version/hash for reproducibility. | must | P12 | ADR-0015 | phase 3 |
 | REQ-QA-003 | Runtime token usage and cost are tracked per user and request. | must | P3 | arc42 §8 | phase 3 |
 | REQ-QA-004 | Development tokens, cost and hours are recorded in CHANGELOG.md per release. | must | P3 | CONTRIBUTING | phase 0 (process) |

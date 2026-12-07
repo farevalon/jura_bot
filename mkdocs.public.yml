@@ -132,9 +132,12 @@ nav:
       - ai/model_cards/embedding_bge-m3.md
       - ai/model_cards/template.md
       - ai/datasheets/README.md
+      - ai/datasheets/pii_corpus_v1.md
+      - ai/datasheets/legal_qa_v1.md
       - ai/datasheets/template.md
       - ai/prompt_registry.md
       - ai/eval_reports/README.md
+      - "Evaluation: latest report": project/evaluation.md
       - ai/monitoring.md
   - About:
       - Disclaimer: project/disclaimer.md
