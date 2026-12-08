@@ -32,6 +32,8 @@ class DeLawPack:
             "DE_COMPANY": "ORG",
             "DE_POSTCODE_CITY": "ADDRESS",
             "DE_STREET_ADDRESS": "ADDRESS",
+            "UK_POSTCODE_CITY": "ADDRESS",
+            "DE_PHONE": "PHONE",
             "DATE_OF_BIRTH": "BIRTH_DATE",
             "DE_LICENSE_PLATE": "LICENSE_PLATE",
         }

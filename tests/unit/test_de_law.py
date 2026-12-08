@@ -35,7 +35,9 @@ def test_tax_id_checksum() -> None:
 
 
 def _names(pattern: object, text: str) -> list[str]:
-    return [m.group("name") or m.group("name2") for m in pattern.finditer(text)]  # type: ignore[attr-defined]
+    return [  # type: ignore[attr-defined]
+        m.group("name") or m.group("name2") or m.group("name3") for m in pattern.finditer(text)
+    ]
 
 
 @pytest.mark.parametrize(
@@ -48,6 +50,11 @@ def _names(pattern: object, text: str) -> list[str]:
         ("The plaintiff Nguyen Van An appealed.", ["Nguyen Van An"]),
         ("Ms Ελένη Παπαδοπούλου", ["Ελένη Παπαδοπούλου"]),
         ("geb. Schulze", ["Schulze"]),
+        # a comma after the role, and case captions (2026-12-05 baseline)
+        ("The claimant, Lucía Fernández Ortega, of", ["Lucía Fernández Ortega"]),
+        ("In the matter of Wei Zhang v. Borough Council", ["Wei Zhang"]),
+        ("In dem Rechtsstreit Oksana Melnyk gegen die Stadt", ["Oksana Melnyk"]),
+        ("In dem Rechtsstreit Klage gegen", []),
         # German nouns after a role are not names
         ("Der Klägerin steht Schadensersatz zu.", []),
         ("Die Beklagte Partei", []),
@@ -68,6 +75,20 @@ def test_legal_context_names(text: str, expected: list[str]) -> None:
         (r.POSTCODE_CITY, "10000 Euro", None),
         (r.STREET_ADDRESS, "Musterstraße 12a", "Musterstraße 12a"),
         (r.STREET_ADDRESS, "Am Beispielweg 3", "Am Beispielweg 3"),
+        (r.STREET_ADDRESS, "wohnhaft Hanne-Probst-Allee 14,", "Hanne-Probst-Allee 14"),
+        (r.STREET_ADDRESS, "Ottilie-Brenner-Platz 2", "Ottilie-Brenner-Platz 2"),
+        (r.UK_POSTCODE_CITY, "of 4 Mill Lane, EC1V 9HX Northbury,", "EC1V 9HX Northbury"),
+        (r.UK_POSTCODE_CITY, "SW1A 1AA", "SW1A 1AA"),
+        (r.UK_POSTCODE_CITY, "M4 7QT West Ashford", "M4 7QT West Ashford"),
+        (r.UK_POSTCODE_CITY, "Az. 2 O 345/24", None),
+        (r.UK_POSTCODE_CITY, "Art. 6 DSGVO", None),
+        (r.PHONE_INTERNATIONAL, "unter +49 (0) 30 4455667 erreichbar", "+49 (0) 30 4455667"),
+        (r.PHONE_INTERNATIONAL, "Tel. 0049 211 9876543.", "0049 211 9876543"),
+        (r.PHONE_INTERNATIONAL, "Rückfragen unter 0031612345678", "0031612345678"),
+        (r.PHONE_NATIONAL, "Telefon 0221/9988776", "0221/9988776"),
+        (r.PHONE_NATIONAL, "mobil 0171-2345678", "0171-2345678"),
+        (r.PHONE_NATIONAL, "01067 Dresden", None),
+        (r.PHONE_NATIONAL, "am 03.08.1978", None),
         (r.SOCIAL_SECURITY, "SV-Nr. 12 150385 M 123", "12 150385 M 123"),
         (r.DATE_OF_BIRTH, "geb. 03.04.1985", "03.04.1985"),
         (r.DATE_OF_BIRTH, "am 03.04.1985", None),
@@ -77,7 +98,18 @@ def test_legal_context_names(text: str, expected: list[str]) -> None:
 def test_patterns(pattern: object, text: str, hit: str | None) -> None:
     match = pattern.search(text)  # type: ignore[attr-defined]
     found = None if match is None else match.group(match.lastgroup or 0)
+    if pattern in (r.PHONE_INTERNATIONAL, r.PHONE_NATIONAL) and found is not None:
+        found = found if r.valid_phone(found) else None  # the rule's validator
     assert found == hit
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["IBAN DE89 3704 0044 0532 0130 00", "Az. 12 O 3456/24", "§ 823 Abs. 1 BGB", "EUR 10.000,00"],
+)
+def test_phone_rules_ignore_other_numbers(text: str) -> None:
+    for pattern in (r.PHONE_INTERNATIONAL, r.PHONE_NATIONAL):
+        assert not [m for m in pattern.finditer(text) if r.valid_phone(m.group(0))]
 
 
 @pytest.mark.parametrize(
