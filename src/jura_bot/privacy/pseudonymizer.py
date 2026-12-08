@@ -102,10 +102,19 @@ def _engine(packs: Sequence[RecognizerPack]) -> Any:
 def _build_engine(packs: Sequence[RecognizerPack]) -> Any:
     import logging
 
+    import spacy
     from presidio_analyzer import AnalyzerEngine, RecognizerRegistry
     from presidio_analyzer.nlp_engine import NerModelConfiguration, NlpEngineProvider
 
+    from jura_bot.network import offline_suffix_list
+
     logging.getLogger("presidio-analyzer").setLevel(logging.ERROR)  # chatty, content-free
+    offline_suffix_list()  # the e-mail recognizer must not download the suffix list
+    # Presidio downloads a missing spaCy model on its own; jura_bot never downloads at
+    # runtime (ADR-0024), so a missing model is an error with the set-up command.
+    missing = [m for m in SPACY_MODELS.values() if not spacy.util.is_package(m)]
+    if missing:
+        raise NlpUnavailableError("spaCy models missing: run `jura-bot doctor --install-models`")
     mapping = NerModelConfiguration().model_to_presidio_entity_mapping
     config = {
         "nlp_engine_name": "spacy",

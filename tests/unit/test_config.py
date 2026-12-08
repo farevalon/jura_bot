@@ -53,7 +53,9 @@ def test_precedence_init_over_env_over_toml(
 def test_ollama_url_must_be_http() -> None:
     with pytest.raises(ValidationError):
         Settings(ollama_base_url="file:///etc/passwd")
-    assert Settings(ollama_base_url="http://host:11434/").ollama_base_url == "http://host:11434"
+    local = Settings(ollama_base_url="http://127.0.0.1:11434/")
+    assert local.ollama_base_url == "http://127.0.0.1:11434"
+    # a non-loopback host is refused in local mode: tests/security/test_local_offline.py
 
 
 @pytest.mark.privacy

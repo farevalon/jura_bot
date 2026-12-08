@@ -346,6 +346,7 @@ flowchart LR
 | [0021](adr/0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks |
 | [0022](adr/0022-assessment-pipeline-and-segment-wise-guard.md) | Assessment pipeline: segment-wise guard, re-pseudonymized reuse, no uncited answers |
 | [0023](adr/0023-evaluation-harness-and-audit-reports.md) | Evaluation harness: synthetic datasets, threshold checks, a committed audit report |
+| [0024](adr/0024-local-mode-stays-on-the-machine.md) | Local mode stays on the machine: no network access beyond loopback at runtime |
 
 ---
 

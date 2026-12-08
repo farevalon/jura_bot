@@ -86,6 +86,7 @@ STRIDE: **S**poofing, **T**ampering, **R**epudiation, **I**nformation disclosure
 | | Threat | Mitigation |
 |---|---|---|
 | S | Another local process or LAN host connects to the app | Bind to `127.0.0.1` only |
+| I | The app itself reaches the internet (library downloads or telemetry, tracing switched on by the environment, a remote Ollama URL, an Ollama cloud model) | Local mode connects only to loopback **(implemented, ADR-0024)**: settings refuse remote Ollama URLs and cloud models; offline suffix list; no runtime model downloads; tracing off for every call; `tests/security/test_local_offline.py` (risk R20) |
 | T | Installer or launcher replaced | TODO (phase 6): code signing of the installer; installation in a per-user or protected directory |
 | I | Data readable by other Windows users or after theft | Data under `%LOCALAPPDATA%/jura_bot`; KEK in Credential Manager (DPAPI); BitLocker recommended (`jura-bot doctor` warns) |
 | D | Port already in use; Ollama not running | `jura-bot doctor` checks; clear messages |

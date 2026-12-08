@@ -68,10 +68,16 @@ class Retriever:
 
 
 class CrossEncoderReranker:
-    """Local cross-encoder; the model is downloaded once from Hugging Face (no user data)."""
+    """Local cross-encoder from Hugging Face (no user data is sent).
 
-    def __init__(self, model_name: str) -> None:
+    With ``local_files_only`` (always in local mode, ADR-0024) the model must already be in
+    the Hugging Face cache (``HF_HOME``); it is never downloaded and the Hub is never asked
+    for updates.
+    """
+
+    def __init__(self, model_name: str, *, local_files_only: bool = False) -> None:
         self.model_name = model_name
+        self.local_files_only = local_files_only
         self._model: Any = None
 
     def __repr__(self) -> str:
@@ -89,7 +95,7 @@ class CrossEncoderReranker:
         if self._model is None:
             from sentence_transformers import CrossEncoder
 
-            self._model = CrossEncoder(self.model_name)
+            self._model = CrossEncoder(self.model_name, local_files_only=self.local_files_only)
         raw = self._model.predict([(query.text, p.text) for p in passages])
         values = [float(v) for v in raw]
         if any(v < 0 or v > 1 for v in values):  # logits: map to 0..1

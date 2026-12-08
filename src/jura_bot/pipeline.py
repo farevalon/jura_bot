@@ -154,7 +154,9 @@ class Pipeline:
         model = raw or chat_model(self.settings, model_id)
         guarded = GuardedChatModel(model, PseudonymizationGuard(self.pseudonymizer))
         reranker = (
-            CrossEncoderReranker(self.settings.reranker_model)
+            CrossEncoderReranker(
+                self.settings.reranker_model, local_files_only=self.settings.mode == "local"
+            )
             if self.settings.use_reranker
             else None
         )
