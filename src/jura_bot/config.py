@@ -100,6 +100,22 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _local_stays_local(self) -> Settings:
+        """Local mode talks only to this machine (ADR-0024): Ollama on loopback, no cloud models."""
+        from jura_bot.network import check_local_model, is_loopback_url
+
+        if self.mode == "local":
+            if not is_loopback_url(self.ollama_base_url):
+                raise ValueError(
+                    "local mode needs Ollama on this machine "
+                    "(ollama_base_url must be http://127.0.0.1, ::1 or localhost)"
+                )
+            for model in (self.chat_model, self.embedding_model):
+                if model:
+                    check_local_model(model)
+        return self
+
+    @model_validator(mode="after")
     def _overlap_below_size(self) -> Settings:
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")

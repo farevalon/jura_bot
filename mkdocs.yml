@@ -153,6 +153,7 @@ nav:
           - architecture/adr/0021-document-level-pseudonymization-at-ingestion.md
           - architecture/adr/0022-assessment-pipeline-and-segment-wise-guard.md
           - architecture/adr/0023-evaluation-harness-and-audit-reports.md
+          - architecture/adr/0024-local-mode-stays-on-the-machine.md
   - Reference:
       - Code map: architecture/code_map.md
       - Requirements: requirements.md

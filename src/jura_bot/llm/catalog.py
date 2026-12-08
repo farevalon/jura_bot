@@ -43,5 +43,16 @@ def ollama_model_digests(base_url: str, *, timeout: float = 2.0) -> dict[str, st
     except (OSError, ValueError):
         return {}
     return {
-        str(m["name"]): str(m.get("digest", "")) for m in payload.get("models", []) if "name" in m
+        str(m["name"]): str(m.get("digest", ""))
+        for m in payload.get("models", [])
+        if "name" in m and not _remote(m)
     }
+
+
+def _remote(model: dict[str, Any]) -> bool:
+    """Ollama cloud models are listed like local ones but run on ollama.com (ADR-0024)."""
+    from jura_bot.network import is_remote_ollama_model
+
+    return bool(model.get("remote_host") or model.get("remote_model")) or is_remote_ollama_model(
+        str(model["name"])
+    )

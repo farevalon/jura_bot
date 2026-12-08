@@ -149,7 +149,11 @@ def run(
             from jura_bot.rag.retrieval import CrossEncoderReranker
 
             reranker = (
-                CrossEncoderReranker(settings.reranker_model) if settings.use_reranker else None
+                CrossEncoderReranker(
+                    settings.reranker_model, local_files_only=settings.mode == "local"
+                )
+                if settings.use_reranker
+                else None
             )
             assessor = Assessor(base, _NoModel(), usage=base.usage, reranker=reranker)
             subset = type(qa)(qa.id, qa.documents, tuple(questions), qa.canaries, qa.sha256)

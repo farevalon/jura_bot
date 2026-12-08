@@ -139,13 +139,42 @@ def _install_spacy_models() -> int:
     return 0
 
 
+def _check_local_only() -> Check:
+    """Local mode reaches only this machine (ADR-0024); the settings enforce it."""
+    from jura_bot.config import Settings
+
+    name = "Network: local mode stays on this machine"
+    try:
+        settings = Settings()
+    except ValueError as exc:
+        return Check(name, False, str(exc).splitlines()[-1].strip())
+    if settings.mode != "local":
+        return Check(name, True, "cloud mode: not applicable", required=False)
+    return Check(name, True, f"only Ollama at {settings.ollama_base_url}; no downloads at runtime")
+
+
+def _install_reranker() -> int:
+    """Download the reranker once, if it is switched on; local mode never downloads it."""
+    from jura_bot.config import Settings
+
+    settings = Settings()
+    if not settings.use_reranker:
+        return 0
+    print(f"Downloading reranker {settings.reranker_model} ...")
+    from sentence_transformers import CrossEncoder
+
+    CrossEncoder(settings.reranker_model)
+    return 0
+
+
 def cmd_doctor(args: argparse.Namespace) -> int:
     if args.install_models:
-        rc = _install_spacy_models()
+        rc = _install_spacy_models() or _install_reranker()
         if rc != 0:
             return rc
     checks: list[Check] = [
         _check_python(),
+        _check_local_only(),
         _check_ollama(),
         _check_tesseract(),
         *_check_spacy_models(),
@@ -347,7 +376,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = sub.add_parser("doctor", help="check the local environment (Ollama, OCR, NER models)")
     doctor.add_argument(
-        "--install-models", action="store_true", help="download missing spaCy models"
+        "--install-models",
+        action="store_true",
+        help="download missing spaCy models (and the reranker, if enabled); the only "
+        "step besides `ollama pull` that uses the internet",
     )
     doctor.set_defaults(func=cmd_doctor)
 

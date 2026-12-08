@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 from typing import Any, TypeVar
 
+from langsmith.run_helpers import tracing_context
 from pydantic import BaseModel
 
 from jura_bot.config import Settings
@@ -19,6 +20,7 @@ from jura_bot.interfaces import ChatModel
 from jura_bot.llm.catalog import default_model
 from jura_bot.llm.guard import PseudonymizationGuard
 from jura_bot.llm.usage import Usage
+from jura_bot.network import check_local_model
 from jura_bot.privacy.types import PseudonymizedText
 
 T = TypeVar("T", bound=BaseModel)
@@ -54,7 +56,10 @@ class OllamaChatModel:
         )
         runnable = chat.with_structured_output(schema, method="json_schema", include_raw=True)
         started = time.perf_counter()
-        result: Any = runnable.invoke([("system", system.text), ("human", user.text)])
+        # LangChain sends every call to LangSmith when LANGSMITH_TRACING is set in the
+        # environment; jura_bot never traces (ADR-0013, ADR-0024), whatever the environment says.
+        with tracing_context(enabled=False):
+            result: Any = runnable.invoke([("system", system.text), ("human", user.text)])
         latency_ms = int((time.perf_counter() - started) * 1000)
         parsed = result.get("parsed") if isinstance(result, dict) else None
         if not isinstance(parsed, schema):
@@ -91,9 +96,10 @@ def chat_model(settings: Settings, model_id: str | None = None) -> ChatModel:
     name = model_id or settings.chat_model or default_model(settings.mode)
     if settings.mode == "cloud":
         raise NotImplementedError("the OpenRouter provider follows in phase 3")
+    name = check_local_model(name.removeprefix("ollama:"))  # also for --model / --models
     return OllamaChatModel(
         settings.ollama_base_url,
-        name.removeprefix("ollama:"),
+        name,
         num_ctx=settings.llm_num_ctx,
         timeout_s=settings.llm_timeout_s,
     )

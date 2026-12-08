@@ -27,6 +27,7 @@ Source key: **P*n*** = prompt *n* and **Q*n*** = clarifying decision *n* in [202
 | REQ-PRIV-004 | Cloud embeddings are computed on the VM; no document text leaves the VM for indexing. | must | Q2 | ADR-0005 | phase 3 |
 | REQ-PRIV-005 | Cloud LLM calls use OpenRouter with zero data retention and data collection denied. | must | P2 | ADR-0014 | phase 3 |
 | REQ-PRIV-006 | Pseudonymization recall ≥ 0.99 for structured identifiers and ≥ 0.95 for names, organisations and addresses on the golden corpus. | must | P3 | test strategy, ADR-0023 | phase 1d: measured by `jura-bot eval run` (`pii_corpus_v1`, per entity type and name origin); harness tested in `tests/unit/test_eval_harness.py`; gate finalised in phase 2 |
+| REQ-PRIV-007 | In local mode the app connects only to this machine (loopback) at runtime: no telemetry, tracing, remote models or downloads; downloads happen only in explicit set-up steps. | must | P3 | ADR-0024 | phase 1: `tests/security/test_local_offline.py` (socket guard over the local pipeline, per-library checks) |
 | **Deployment & usability** | | | | | |
 | REQ-DEP-001 | Local mode runs on a Windows laptop with Ollama and starts from a desktop icon. | must | P2 | arc42 §7 | phase 6 |
 | REQ-DEP-002 | Cloud mode runs on a VM with Docker, behind a reverse proxy with HTTPS. | must | P2 | ADR-0010 | phase 5 |

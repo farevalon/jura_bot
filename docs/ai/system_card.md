@@ -29,7 +29,7 @@ A retrieval-augmented assistant that answers legal questions and drafts structur
 
 ## Data flow and trust boundary
 
-The LLM (local Ollama or OpenRouter) only ever receives tokens. Re-identification happens after the LLM in the user's session and only for tokens in that user's vault. Diagrams: `docs/architecture/c4/` and the sequence diagrams in arc42.
+In local mode the app connects only to this machine (Ollama on `127.0.0.1`); there is no telemetry, tracing, remote model or download at runtime (ADR-0024, tested by blocking every other connection). The LLM (local Ollama or OpenRouter) only ever receives tokens. Re-identification happens after the LLM in the user's session and only for tokens in that user's vault. Diagrams: `docs/architecture/c4/` and the sequence diagrams in arc42.
 
 | Mode | LLM | Embeddings | Users | Data location |
 |---|---|---|---|---|
@@ -93,3 +93,4 @@ Every answer, the usage ledger and the audit log store the prompt id, version an
 | 2026-12-04 | Unreleased | Ingestion as implemented in PR 1b (ADR-0021); fix: a lone surname now keeps the full name's token; OCR limitation |
 | 2026-12-04 | Unreleased | Assessment as implemented in PR 1c (ADR-0022): segment-wise guard, no uncited answers, issue extraction for long inquiries only; local latency |
 | 2026-12-05 | Unreleased | PR 1d: performance section from the first evaluation baseline (ADR-0023); pseudonymization gaps and the retrieval-distance overlap added to the limitations |
+| 2026-12-08 | Unreleased | Local mode connects only to this machine (ADR-0024): offline suffix list, no runtime downloads, tracing off, no remote Ollama |
