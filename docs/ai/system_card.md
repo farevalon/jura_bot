@@ -56,13 +56,24 @@ The 17 pseudonymization misses (all synthetic) fall into three groups:
 - UK postcodes with their town, and one hyphenated German street (*…-Allee*): 6 misses;
 - phone numbers written with a `00` prefix or as `+49(0) …`: 3 misses.
 
-Each of these reaches the model as plain text. Until the follow-up fix and a passing run, this is a known gap (risks R01, R13). The datasets are small: the values are a baseline, not proof of quality.
+Each of these reached the model as plain text.
+
+**Fixed on 2026-12-10** (rules for UK postcodes, phone numbers and hyphenated streets; two-letter surname propagation; caption splitting; merging of overlapping detections; risks R01, R13). Re-run of the pseudonymization suite on commit `e5fb9bb` (no chat model needed):
+- person recall 1.0;
+- structured identifiers 1.0;
+- worst name origin 1.0;
+- precision 0.962;
+- all four checks pass.
+
+A separate check for partial fragments found no readable remnant; the night run before the fixes had left 26, e.g. part of a UK address. The full report with retrieval and generation follows with the next complete evaluation run.
+
+The datasets are small: the values are a baseline, not proof of quality.
 
 ## Known limitations
 
 - Answers are only as good as the indexed documents; outdated or missing documents lead to wrong or incomplete assessments.
 - Pseudonymization recall is below 100 %. Entities that are missed would reach the LLM unless the guard catches them. The guard re-runs the same detectors, so it catches implementation errors and known originals, not entities the detectors cannot see.
-- Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019). In the 2026-12-05 baseline the weakest origins were Vietnamese and Chinese names in Latin script (recall 0.75): short surnames standing alone were missed.
+- Names in scripts without capital letters (Arabic, Persian, Chinese characters) are detected by NER only and are the weakest group; recall is reported per name origin (ADR-0019). In the 2026-12-05 baseline the weakest origins were Vietnamese and Chinese names in Latin script (recall 0.75), because short surnames standing alone were missed. Since the fix of 2026-12-10, all 16 origins reach 1.0 on `pii_corpus_v1`, a small synthetic corpus; names in scripts without case remain the structural weak point.
 - Out-of-corpus questions are not filtered by retrieval: on the evaluation data the cosine distances of relevant and unrelated passages overlap, so refusal depends on the model and on the citation check (risk R19).
 - Every Aktenzeichen is pseudonymized, including those of published decisions the user cites; they stay consistent tokens (risk R14).
 - OCR errors on poor scans affect text, citations and pseudonymization: a misread name is not linked to its correctly spelled occurrences (risk R16).

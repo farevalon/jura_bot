@@ -73,7 +73,8 @@ def valid_tax_id(value: str) -> bool:
 
 
 # --------------------------------------------------------------------------- names
-_NAME_PART = r"\p{Lu}[\p{L}\p{M}'’]*(?:-\p{Lu}[\p{L}\p{M}'’]*)?"
+# "Ana-María", and also "Soo-jin" (Korean given names: lower case after the hyphen)
+_NAME_PART = r"\p{Lu}[\p{L}\p{M}'’]*(?:-\p{L}[\p{L}\p{M}'’]*)?"
 _PARTICLE = r"(?:von|van|vom|de|der|den|del|della|da|di|du|la|le|al|el|bin|ibn|zu|ten|ter|op)"
 _NAME = rf"{_NAME_PART}(?:\s+(?:{_PARTICLE}\s+)*{_NAME_PART}){{0,3}}"
 _NAME_2PLUS = rf"{_NAME_PART}(?:\s+(?:{_PARTICLE}\s+)*{_NAME_PART}){{1,3}}"
@@ -99,9 +100,13 @@ _NOT_NAMES = (
     "Revision|Vertrag|Urteil|Gericht|Seite|Partei|Kosten|Zahlung|Frist|Kündigung|Miete|"
     "Gegenstand|Unterlassung|Auskunft|Herausgabe|Leistung|Zinsen|Euro|EUR"
 )
+# Case captions: "In the matter of Jun Yuan v. …", "In dem Rechtsstreit Iwo Nowrot gegen …".
+_CAPTION = r"(?:In\s+the\s+matter\s+of|In\s+(?:dem|der)\s+(?:Rechtsstreit|Sache|Verfahren))"
 LEGAL_CONTEXT_NAME = regex.compile(
     rf"(?:(?<=\b{_HONORIFIC}\s+{_TITLES})(?P<name>(?!(?:{_NOT_NAMES})\b){_NAME})"
-    rf"|(?<=\b{_ROLE}\s+{_TITLES})(?P<name2>(?!(?:{_NOT_NAMES})\b){_NAME_2PLUS}))",
+    # a comma may follow the role: "The claimant, Abril Rodríguez, of …"
+    rf"|(?<=\b{_ROLE},?\s+{_TITLES})(?P<name2>(?!(?:{_NOT_NAMES})\b){_NAME_2PLUS})"
+    rf"|(?<=\b{_CAPTION}\s+{_TITLES})(?P<name3>(?!(?:{_NOT_NAMES})\b){_NAME_2PLUS}))",
     regex.VERSION1,
 )
 
@@ -125,9 +130,34 @@ _STREET_WORD = r"(?:Straße|Strasse|Str\.|Weg|Gasse|Allee|Platz|Ring|Damm|Ufer|C
 STREET_ADDRESS = regex.compile(
     r"\b(?:(?:Am|An\s+der|Im|In\s+der|Auf\s+dem|Zum|Zur)\s+)?"
     rf"(?:\p{{Lu}}[\p{{L}}-]*{_STREET_SUFFIX}"
-    rf"|\p{{Lu}}\p{{L}}+(?:-\p{{Lu}}\p{{L}}+)*\s+{_STREET_WORD})"
+    # "Lindenstraße 4", "Am Ring 2", "Kuno-Trub-Allee 6" (hyphenated: capital street word)
+    rf"|\p{{Lu}}\p{{L}}+(?:-\p{{Lu}}\p{{L}}+)*[\s-]{_STREET_WORD})"
     r"\s+\d{1,4}\s?[a-zA-Z]?\b"
 )
+# UK postcode (Royal Mail format), optionally followed by the post town: "SE5 0NE London",
+# "DN5Y 4LP West Danielborough". Case-sensitive; inward code letters exclude C I K M O V.
+UK_POSTCODE_CITY = regex.compile(
+    r"(?<![\p{L}\p{N}])(?:[A-Z]{1,2}\d[A-Z\d]?\s?\d[ABD-HJLNP-UW-Z]{2})"
+    r"(?:,?\s+\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){0,2})?(?![\p{L}\p{N}])"
+)
+# Phone numbers that Presidio's validating recognizer misses: international with "+" or
+# "00" (also "+49 (0) …"), and German national numbers with an area code ("0701 263986").
+# The validator checks the digit count; separators are space, "/", "-", "." (international).
+# Neither may start inside a longer digit sequence such as a spaced IBAN ("3704 0044 …").
+PHONE_INTERNATIONAL = regex.compile(
+    r"(?<![\w+])(?<!\d[\s./-])(?:\+|00)[1-9]\d{0,2}[\s./-]?(?:\(0\)[\s./-]?)?\d{2,6}(?:[\s./-]?\d{2,8}){0,3}"
+    r"(?![\w])"
+)
+PHONE_NATIONAL = regex.compile(
+    r"(?<![\w./])(?<!\d[\s-])0[1-9]\d{1,4}(?:\s?/\s?|[\s-])?\d{3,9}(?![\w./])"
+)
+
+
+def valid_phone(value: str) -> bool:
+    digits = sum(c.isdigit() for c in value)
+    return 8 <= digits <= 15
+
+
 _LEGAL_FORM = (
     r"(?:GmbH\s*&\s*Co\.\s*KG|gGmbH|GmbH|mbH|AG|KGaA|KG|OHG|UG(?:\s*\(haftungsbeschränkt\))?|"
     r"e\.\s?V\.|eG|GbR|PartG(?:\s*mbB)?|SE|Ltd\.?|LLC|Inc\.?|plc|S\.A\.|S\.r\.l\.|B\.V\.|N\.V\.)"
@@ -150,12 +180,16 @@ def recognizers(language: str) -> list[Any]:
     rules = [
         Rule("LEGAL_CONTEXT_PERSON", LEGAL_CONTEXT_NAME, 0.6, "name"),
         Rule("LEGAL_CONTEXT_PERSON", LEGAL_CONTEXT_NAME, 0.6, "name2"),
+        Rule("LEGAL_CONTEXT_PERSON", LEGAL_CONTEXT_NAME, 0.6, "name3"),
         Rule("DE_TAX_ID", TAX_ID, 0.7, validator=valid_tax_id),
         Rule("DE_SOCIAL_SECURITY", SOCIAL_SECURITY, 0.6),
         Rule("DE_CASE_NUMBER", CASE_NUMBER, 0.6),
         Rule("DE_POSTCODE_CITY", POSTCODE_CITY, 0.9),
         Rule("DE_COMPANY", COMPANY, 0.9),
         Rule("DE_STREET_ADDRESS", STREET_ADDRESS, 0.9),
+        Rule("UK_POSTCODE_CITY", UK_POSTCODE_CITY, 0.8),
+        Rule("DE_PHONE", PHONE_INTERNATIONAL, 0.7, validator=valid_phone),
+        Rule("DE_PHONE", PHONE_NATIONAL, 0.5, validator=valid_phone),
         Rule("DATE_OF_BIRTH", DATE_OF_BIRTH, 0.8, "date"),
         Rule("DE_LICENSE_PLATE", LICENSE_PLATE, 0.7, "plate"),
     ]

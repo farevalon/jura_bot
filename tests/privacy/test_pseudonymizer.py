@@ -123,6 +123,78 @@ def test_lone_surname_gets_the_full_names_token(make_pseudonymizer: Make) -> Non
     assert out.text.count("[PERSON_1]") == 2 and "PERSON_2" not in out.text
 
 
+@pytest.mark.req("REQ-PRIV-006")
+@pytest.mark.parametrize(
+    ("language", "text", "surname"),
+    [
+        ("de", "Die Zeugin Thi Hoa Đỗ sagte aus. Đỗ bestätigte den Ablauf.", "Đỗ"),
+        ("de", "Das Schreiben von Mei Xu ging am Montag ein. Xu bat um Rückzahlung.", "Xu"),
+        ("en", "The witness Ming Wu gave evidence. According to Wu, the door was open.", "Wu"),
+    ],
+)
+def test_two_letter_surname_alone_gets_the_full_names_token(
+    make_pseudonymizer: Make, language: str, text: str, surname: str
+) -> None:
+    # 2026-12-05 baseline: short Vietnamese and Chinese surnames standing alone leaked
+    out = make_pseudonymizer().pseudonymize(text, (language,)).text
+    assert not re.search(rf"(?<!\w){surname}(?!\w)", out)
+    tokens = re.findall(r"\[PERSON_\d+\]", out)
+    assert len(tokens) == 2 and len(set(tokens)) == 1  # full name and surname: one token
+
+
+@pytest.mark.req("REQ-PRIV-006")
+def test_surname_shared_by_two_people_is_still_replaced(make_pseudonymizer: Make) -> None:
+    # one user's vault holds both people (two documents); the lone surname is ambiguous
+    p = make_pseudonymizer()
+    p.pseudonymize("Der Zeuge Minh Xu sagte aus.", ("de",))
+    out = p.pseudonymize("Die Klägerin Lan Xu verlangt Schadensersatz. Xu trägt vor.", ("de",))
+    assert not re.search(r"(?<!\w)Xu(?!\w)", out.text)
+
+
+def test_two_letter_surname_that_is_a_word_is_replaced_only_mid_sentence(
+    make_pseudonymizer: Make,
+) -> None:
+    text = (
+        "Die Zeugin Soo-jin An wurde gehört. An der Unfallstelle war es dunkel. "
+        "Später bestätigte An die Aussage, und die Beklagte schloss sich an."
+    )
+    out = make_pseudonymizer().pseudonymize(text, ("de",)).text
+    assert "An der Unfallstelle" in out  # the preposition at a sentence start stays
+    assert "bestätigte [PERSON_1] die Aussage" in out
+    assert out.endswith("schloss sich an.")  # lower-case "an" is never a name
+
+
+@pytest.mark.req("REQ-PRIV-006")
+def test_person_named_like_an_organisation_keeps_one_token(make_pseudonymizer: Make) -> None:
+    # NER labelled "Jun Yuan" an organisation, so the lone surname was not propagated
+    out = (
+        make_pseudonymizer()
+        .pseudonymize(
+            "In the matter of Wei Zhang v. Borough Council, the hearing is adjourned. "
+            "Correspondence for Zhang should be sent to the court.",
+            ("en",),
+        )
+        .text
+    )
+    assert "Zhang" not in out and out.count("[PERSON_1]") == 2
+
+
+@pytest.mark.req("REQ-PRIV-006")
+def test_phone_numbers_and_uk_postcodes(make_pseudonymizer: Make) -> None:
+    out = (
+        make_pseudonymizer()
+        .pseudonymize(
+            "The claimant, Lucía Fernández, of 4 Mill Lane, EC1V 9HX Northbury, can be reached "
+            "on +44 (0) 20 7946 0123 or 0044 161 4960 000.",
+            ("en",),
+        )
+        .text
+    )
+    for original in ("EC1V", "9HX", "Northbury", "7946", "4960", "Fernández"):
+        assert original not in out
+    assert "+[PHONE" not in out  # the "+" belongs to the number
+
+
 def test_spans_never_cross_a_format_character(make_pseudonymizer: Make) -> None:
     out = make_pseudonymizer().pseudonymize("Kläger Hans Peter\n\n⁣\n\nZahlung.", ("de",))
     assert "⁣" in out.text and "Hans" not in out.text

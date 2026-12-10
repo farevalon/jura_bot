@@ -41,3 +41,4 @@ The doc gate (`scripts/check_docs.py`) fails a pull request that changes a promp
 | Date | Commit | Result | Notes |
 |---|---|---|---|
 | 2026-12-05 | `843ba79` (PR 1d) | FAIL, 13 of 15 checks ([report](../../project/evaluation.md)) | first baseline, `qwen3:8b` + `bge-m3` on a laptop CPU (2 h, unattended). Fails: structured-identifier recall 0.960 and worst name origin 0.75 (pseudonymization gaps, fixed in a follow-up PR). Retrieval, generation and robustness pass |
+| 2026-12-10 | `e5fb9bb` (gaps PR) | PASS, 4 of 4 checks (pseudonymization suite only; not committed as `latest.md`) | after the gaps fix: person recall 1.0, structured 1.0, worst origin 1.0, precision 0.962. Local generation runs are deferred: evaluations move to cloud models first, and the local model run comes at the end |

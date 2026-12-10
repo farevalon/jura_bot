@@ -67,6 +67,19 @@ NORM = regex.compile(
     r"(?:\s+\p{Lu}[\p{L}-]*)?"
 )
 _WORD = regex.compile(r"[\p{L}\p{M}'’-]+")
+# Separates the parties in a case caption: "A v. B", "A vs. B", "A gegen B", "A ./. B".
+_CAPTION_SEPARATOR = regex.compile(r"\s+(?:v\.?|vs\.?|gegen|\./\.)\s+")
+# Two-letter German and English words, name particles, abbreviations and Roman numerals.
+# A two-letter surname equal to one of them (An, Do, Le, Ma) propagates only mid-sentence.
+SHORT_WORDS = frozenset(
+    {
+        *("ab", "am", "an", "as", "at", "be", "by", "da", "de", "di", "do", "du", "eh"),
+        *("el", "er", "es", "et", "go", "he", "hi", "ie", "if", "im", "in", "is", "it"),
+        *("ja", "je", "la", "le", "me", "mr", "ms", "my", "nr", "no", "ob", "of", "oh"),
+        *("ok", "on", "or", "so", "st", "to", "um", "up", "us", "vi", "we", "wo", "zu"),
+        *("ii", "iv", "ix", "xi", "xv", "dr", "co", "eu", "uk"),
+    }
+)
 
 
 class UnsupportedLanguageError(ValueError):
@@ -223,9 +236,10 @@ class Pseudonymizer:
                 entities=self._entities,
                 score_threshold=SCORE_THRESHOLD,
             ):
-                span = Span(int(r.start), int(r.end), str(r.entity_type), float(r.score))
-                if self._keep(text, span, protected, norms):
-                    spans.append(_trim(text, span))
+                found = Span(int(r.start), int(r.end), str(r.entity_type), float(r.score))
+                for span in _split_caption(text, found):
+                    if self._keep(text, span, protected, norms):
+                        spans.append(_trim(text, span))
         return spans
 
     def _keep(
@@ -293,12 +307,18 @@ class Pseudonymizer:
             words = _WORD.findall(name)
             terms[f"{words[-1]}, {' '.join(words[:-1])}"] = Span(0, 0, "PERSON", 0.5, token)
             for word in (words[0], words[-1]):
-                if len(word) > 2:
+                # two-letter surnames are common (Lê, Vũ, Gu, Yi, Su); _find_terms matches
+                # them case-sensitively and, if they are also ordinary words, mid-sentence only
+                if len(word) >= 2:
                     owners.setdefault(word, set()).add(token)
         for name in full:  # surnames propagate; given names only alias detections
             surname = _WORD.findall(name)[-1]
-            if len(owners.get(surname, ())) == 1:
+            shared = owners.get(surname, set())
+            if len(shared) == 1:
                 terms.setdefault(surname, Span(0, 0, "PERSON", 0.5, aliases[name]))
+            elif shared:  # several people share it: still replaced, with a token of its own
+                token = self._vault.token_for("PERSON", surname)
+                terms.setdefault(surname, Span(0, 0, "PERSON", 0.5, token))
         for name in names:
             if name in aliases:
                 continue
@@ -319,27 +339,49 @@ class Pseudonymizer:
         return self._find_terms(text, terms)
 
     def _find_terms(self, text: str, terms: dict[str, Span]) -> list[Span]:
-        """Case-insensitive, whole-word occurrences of known terms."""
+        """Whole-word occurrences of known terms.
+
+        Terms of three or more characters match case-insensitively. Two-letter terms
+        (short surnames) match only with the exact spelling, and one that is also an
+        ordinary word (``An``, ``Do``, ``Le``) only inside a sentence, where the word
+        itself would be lower-case.
+        """
         variants: dict[str, Span] = {}
+        short: dict[str, Span] = {}
         for term, span in terms.items():
-            if len(term.strip()) > 2:
-                variants.setdefault(_clean(term).casefold(), span)
-        if not variants:
-            return []
-        alternatives = sorted(variants, key=len, reverse=True)
-        pattern = regex.compile(
-            r"(?<![\p{L}\p{N}])(?:"
-            + "|".join(regex.escape(t).replace(r"\ ", r"\s+") for t in alternatives)
-            + r")(?![\p{L}\p{N}])",
-            regex.IGNORECASE | regex.FULLCASE,
-        )
+            cleaned = _clean(term)
+            if len(cleaned) > 2:
+                variants.setdefault(cleaned.casefold(), span)
+            elif len(cleaned) == 2 and cleaned.isalpha() and cleaned[0].isupper():
+                short.setdefault(cleaned, span)
+        matches: list[tuple[int, int, Span]] = []
+        if variants:
+            alternatives = sorted(variants, key=len, reverse=True)
+            pattern = regex.compile(
+                r"(?<![\p{L}\p{N}])(?:"
+                + "|".join(regex.escape(t).replace(r"\ ", r"\s+") for t in alternatives)
+                + r")(?![\p{L}\p{N}])",
+                regex.IGNORECASE | regex.FULLCASE,
+            )
+            for m in pattern.finditer(text):
+                hit = variants.get(_clean(m.group(0)).casefold())
+                if hit is not None:
+                    matches.append((m.start(), m.end(), hit))
+        if short:
+            pattern = regex.compile(
+                r"(?<![\p{L}\p{N}\p{M}])(?:"
+                + "|".join(regex.escape(t) for t in short)
+                + r")(?![\p{L}\p{N}\p{M}])"
+            )
+            for m in pattern.finditer(text):
+                term = m.group(0)
+                if term.casefold() in SHORT_WORDS and _sentence_start(text, m.start()):
+                    continue
+                matches.append((m.start(), m.end(), short[term]))
         protected = [m.span() for m in TOKEN_SPAN.finditer(text)]
         found = []
-        for m in pattern.finditer(text):
-            hit = variants.get(_clean(m.group(0)).casefold())
-            if hit is None:
-                continue
-            candidate = Span(m.start(), m.end(), hit.entity, hit.score, hit.token)
+        for start, end, hit in matches:
+            candidate = Span(start, end, hit.entity, hit.score, hit.token)
             if not _overlaps(candidate, protected) and not any(
                 p.is_allowed(candidate.entity, text, candidate.start, candidate.end)
                 for p in self._packs
@@ -382,6 +424,8 @@ def _trim(text: str, span: Span) -> Span:
     """
     start, end = span.start, span.end
     while start < end and not text[start].isalnum():
+        if text[start] == "+" and start + 1 < end and text[start + 1].isdigit():
+            break  # keep the "+" of an international phone number inside the token
         start += 1
     while end > start and (
         text[end - 1] in ",;:.)(]" or text[end - 1].isspace() or _is_format(text[end - 1])
@@ -402,10 +446,61 @@ def _overlaps(span: Span, regions: list[tuple[int, int]]) -> bool:
     return any(span.start < end and start < span.end for start, end in regions)
 
 
+def _split_caption(text: str, span: Span) -> list[Span]:
+    """Split a name or organisation span at the "v." of a case caption.
+
+    NER may read "Wei Zhang v. Borough Council" as one person; the parties are separate
+    entities, and the last word of the span ("Council") is not the person's surname.
+    """
+    if span.entity not in NAME_TYPES | {"ORGANIZATION"}:
+        return [span]
+    parts: list[Span] = []
+    start = span.start
+    for m in _CAPTION_SEPARATOR.finditer(text, span.start, span.end):
+        parts.append(Span(start, m.start(), span.entity, span.score))
+        start = m.end()
+    parts.append(Span(start, span.end, span.entity, span.score))
+    return [p for p in parts if p.end > p.start]
+
+
+def _sentence_start(text: str, start: int) -> bool:
+    """True if only whitespace or opening quotes separate ``start`` from a sentence end."""
+    i = start - 1
+    while i >= 0 and (text[i].isspace() or text[i] in "\"'„“‚‘«»(" or _is_format(text[i])):
+        i -= 1
+    return i < 0 or text[i] in ".!?:;\n"
+
+
 def _resolve(spans: list[Span]) -> list[Span]:
-    """Non-overlapping spans: longest first, then highest score."""
+    """Non-overlapping spans: longest first, then a person over another type, then score.
+
+    NER sometimes labels a person as an organisation or a place ("Jun Yuan v. City
+    Council"); when a name rule covers the same text, the person token wins, so the
+    lone surname later in the text gets the same token.
+
+    A span inside a kept span is dropped. A span that overlaps a kept span only in part
+    widens it to the union: dropping it would leave its other part readable ("Taylor
+    Land, TA8" from NER and "TA8 7NN Rossfort" from the postcode rule).
+    """
     kept: list[Span] = []
-    for span in sorted(spans, key=lambda s: (-(s.end - s.start), -s.score, s.start)):
-        if span.end > span.start and not _overlaps(span, [(k.start, k.end) for k in kept]):
+    for span in sorted(
+        spans,
+        key=lambda s: (-(s.end - s.start), s.entity not in NAME_TYPES, -s.score, s.start),
+    ):
+        if span.end <= span.start:
+            continue
+        overlapping = [k for k in kept if span.start < k.end and k.start < span.end]
+        if not overlapping:
             kept.append(span)
+        elif not any(k.start <= span.start and span.end <= k.end for k in overlapping):
+            first = overlapping[0]
+            group = [*overlapping, span]
+            merged = Span(
+                min(s.start for s in group),
+                max(s.end for s in group),
+                first.entity,
+                first.score,
+                None,  # the union is a new original: it gets its own token
+            )
+            kept = [k for k in kept if k not in overlapping] + [merged]
     return kept

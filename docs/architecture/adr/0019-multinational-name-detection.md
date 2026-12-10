@@ -44,6 +44,23 @@ A **multilingual transformer NER** (for example a GLiNER PII model through Presi
 - Negative: a surname alone is re-identified as the full name on screen ("Müller" is shown as "Hans Müller").
 - Negative: some over-pseudonymization (risk R14), for example a common word that is also a known surname.
 
+## Update 2026-12-10: gaps from the first baseline
+
+The 2026-12-05 baseline measured recall 0.75 for Vietnamese and Chinese names in Latin script, plus some misses on structured identifiers. The fixes stay within this decision; no new detector was added:
+
+- **Propagation of two-letter surnames** (*Lê*, *Vũ*, *Gu*, *Yi*, *Su*), with the exact spelling and case-sensitive.
+  - A surname that is also an ordinary short word (*An*, *Do*, *Le*) is replaced only mid-sentence, never as the first word of a sentence.
+  - A surname shared by several people in the vault gets a token of its own.
+- **Legal-context rules:**
+  - "role, Name" (e.g. "the claimant, Wei Zhang");
+  - case captions ("In the matter of X v. …", "In dem Rechtsstreit X gegen …");
+  - NER spans are split at "v." / "gegen";
+  - a person span wins over another type on the same text.
+- **Overlapping detections are merged** into one span instead of dropping one, which had left fragments readable.
+- **New pattern rules:** UK postcodes with the post town, phone numbers with "+" or "00" (validated by digit count), and hyphenated German streets.
+
+Result on commit `e5fb9bb`: every name origin at recall 1.0, structured identifiers 1.0, precision 0.962. The transformer detector stays deferred: the measured gaps did not need it. Scripts without case remain the weak point (R13).
+
 ## Alternatives considered
 
 - **Union of German and English NER on every text**: rejected after the probe (false positives on legal vocabulary).
