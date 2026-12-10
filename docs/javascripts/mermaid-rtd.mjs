@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The jura_bot contributors
 // SPDX-License-Identifier: EUPL-1.2
 //
-// Renders Mermaid diagrams on the developer documentation (Read the Docs theme,
-// ADR-0020). Material renders them itself on the public site. The Markdown
+// Renders Mermaid diagrams on the documentation site (Read the Docs theme,
+// ADR-0020, ADR-0027), which has no Mermaid support of its own. The Markdown
 // fence produces <pre class="mermaid"><code>…</code></pre>; Mermaid needs the plain
 // source in a block element, so each one is unwrapped before rendering.
 // Version pinned; loaded only by the developer site.

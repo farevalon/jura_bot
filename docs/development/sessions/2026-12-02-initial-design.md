@@ -5,21 +5,21 @@ session_id: 5eba2898-7017-4c83-914e-f712d5d06784
 models: [claude-opus-5-5]
 claude_code_version: 2.1.334
 started: 2026-12-02T19:57:35.777000+00:00
-ended: 2026-12-10T12:02:09.661000+00:00
-active_hours: 20.34
-input_tokens: 2492
-output_tokens: 1174716
-cache_read_tokens: 270147839
+ended: 2026-12-10T14:29:34.583000+00:00
+active_hours: 22.8
+input_tokens: 2794
+output_tokens: 1278825
+cache_read_tokens: 301439656
 cache_write_5m_tokens: 0
-cache_write_1h_tokens: 4082999
+cache_write_1h_tokens: 4375789
 subagents: 6
 subagent_input_tokens: 106
 subagent_output_tokens: 190175
 subagent_cache_read_tokens: 3411472
 subagent_cache_write_5m_tokens: 624535
 subagent_cache_write_1h_tokens: 0
-cost_usd: 117.81
-cost_usd_main: 110.20
+cost_usd: 128.49
+cost_usd_main: 120.88
 cost_usd_subagents: 7.61
 pricing_source: OpenRouter https://openrouter.ai/api/v1/models (anthropic/claude-opus-5.5), retrieved 2026-12-10
 outputs: [docs/design/0001-initial-design.md, docs/requirements.md, docs/architecture/adr/0001-0018, branch feat/foundation (phase 0 PR), PR #34 docs/site-and-setup, PR #35 docs/split-public-developer, PR #36 feat/core-privacy (PR 1a), PR #37 docs/rtd-theme, PR #38 feat/ingestion-indexing (PR 1b), PR #39 feat/assessment (PR 1c), PR #40 docs/disclaimer, PR #41 feat/evaluation (PR 1d), branch fix/local-offline]
@@ -917,6 +917,103 @@ Business teams should also track operational KPIs such as support deflection, re
 since local and cloud development share the same coreaand evaluation, concentrate now in the cloud development, and leave the local test at the end, after all the test have been done with the cloud version
 ```
 
+### P114 — 2026-12-10T12:45:28.903Z
+
+```text
+yes PR .env is in the root
+```
+
+### P115 — 2026-12-10T12:49:47.118Z
+
+```text
+yes
+```
+
+### P116 — 2026-12-10T12:50:10.518Z
+
+```text
+continue
+```
+
+### P117 — 2026-12-10T13:19:21.236Z
+
+```text
+continue
+```
+
+### P118 — 2026-12-10T13:28:40.403Z
+
+```text
+continue
+```
+
+### P119 — 2026-12-10T13:45:53.007Z
+
+```text
+"
+
+<pasted_content id="a13e">
+the originals will be seen by the system once, a mapping file will map the originals with the anonymiezd documents. Now if the starting point is the folder with anonymized dcuments, it w…
+
+Yes. That is how the app itself is designed to work, and evaluation should do the same.
+
+How it maps to what exists
+- Originals seen once: ingestion pseudonymizes each whole document in a single pass (ADR-0021). After that, only the pseudonymized text goes into chunking, embeddings and Chroma.
+- Your mapping file is the vault. It must never be a plain file: each user has their own vault, encrypted with AES-GCM under a per-user key, which is itself wrapped by a master key (ADR-0009). Losing it makes the tokens unreadable; leaking it re-identifies everything.
+- Persistent local Chroma: the app already keeps one embedded collection per user on disk.
+- Incremental add: Pipeline.ingest adds a new case file on its own, without rebuilding anything. It already skips duplicates by content hash and replaces older versions.
+
+Why evaluation doesn't work this way yet: each run starts from scratch with a throw-away vault and an in-memory key. It is reproducible, but pays the 15–25 minute indexing cost every time. Your approach would fix that: build the anonymized AGG corpus once, with a persistent evaluation vault and Chroma store kept locally and git-ignored, then add only new cases.
+
+What has to trigger a full rebuild
+1. Embedding model or chunk settings change: every vector is rebuilt. The code already raises ReindexRequired when the embedding model changes.
+2. The pseudonymizer improves, as with the gaps fix: documents anonymized with the old version may still contain names it missed. You don't need the originals back for this, because a missed name is still plain text in the anonymized document. Re-scanning the stored anonymized texts with the new version catches it and gives it a token from the same vault. So keep the anonymized texts, not just the vectors, and record which pseudonymizer version produced them.
+3. A new dataset version (agg_cases_v2): a new store.
+
+One thing to keep regardless: at question time the assessment pseudonymizes the retrieved chunks again before they reach the model, and the guard re-checks them. That costs little and is the second line of defence.
+
+The guard block I'm investigating now sits in that second check, so a persistent store would not hide it.
+</pasted_content id="a13e">
+
+"
+```
+
+### P120 — 2026-12-10T13:47:19.439Z
+
+```text
+(sent while the assistant was working) keep the vault and other recommendations from the text ( a file is not the way to go)
+```
+
+### P121 — 2026-12-10T13:56:14.928Z
+
+```text
+add this to README after title "License: XXX REUSE XXX  Status: XXXX CI XXX docs" and other common
+```
+
+### P122 — 2026-12-10T13:57:16.604Z
+
+```text
+(sent while the assistant was working) yes adding the batches to README
+```
+
+### P123 — 2026-12-10T13:57:24.762Z
+
+```text
+(sent while the assistant was working) badges
+```
+
+### P124 — 2026-12-10T14:02:11.083Z
+
+```text
+The documentation should be split this way: README contains the information for non-coders compact, and how to use the repo, as common README are, including best practices. Detailed user (non-coder) and developer information goes to github pages, in which the gh-pages uses a readthedocs style.
+```
+
+### P125 — 2026-12-10T14:04:59.964Z
+
+```text
+(sent while the assistant was working) so the old README keeps the former content and it is enhanced with the compact version of information related to non-coders (general users)
+```
+
 ## Clarifying questions and decisions
 
 | # | Question | Options offered | Answer |
@@ -943,6 +1040,8 @@ since local and cloud development share the same coreaand evaluation, concentrat
 | Q20 | The local copy of the AGG: may I download it once now from the official source (gesetze-im-internet.de, XML; official texts are public domain under § 5 UrhG) and commit it as a versioned dataset with a fetch script? The app itself stays offline. | Yes, download once; I'll provide the file | **Yes, download once** |
 | Q21 | LLM-as-judge needs a second local model, different from the generator qwen3:8b (to avoid self-preference). Which one should you install with 'ollama pull'? | gemma3:12b (Recommended); mistral-small3.2; llama3.1:8b | **do the evaluations firstly (prototype phase) with cloud models** |
 | Q22 | Order of work: the gaps PR still needs its evaluation run (it failed at 08:39 because Ollama was not running; please start Ollama). Should I start this AGG work in parallel? | Parallel (Recommended); Gaps PR first | **Parallel (Recommended)** |
+| Q23 | When should I do the docs restructure (one GitHub Pages site in Read the Docs style; README compact for non-coders plus how to use the repo)? | Now, own branch (Recommended); After the AGG PR; Inside the AGG PR | **Now, own branch (Recommended)** |
+| Q24 | Removing the second site means deleting these files. May I delete them (with git rm, in the docs PR only)? | Yes, delete all listed; Keep files, just unused; Show me first | **Yes, delete all listed** |
 
 ## Outcome
 

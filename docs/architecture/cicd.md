@@ -32,13 +32,11 @@ flowchart TD
     evals["Eval suite<br/>pytest -m eval, baseline diff"]
   end
   cron(["Schedule or manual trigger"]) --> integ & evals
-  subgraph docsflow ["Documentation (ADR-0018)"]
-    dpub["docs.yml: mkdocs build --strict<br/>-f mkdocs.public.yml"]
-    pages[("GitHub Pages<br/>public site, current version")]
-    rtd[("Read the Docs<br/>developer docs: latest, stable, one version per tag,<br/>PR previews")]
+  subgraph docsflow ["Documentation (ADR-0027)"]
+    dpub["docs.yml: mkdocs build --strict"]
+    pages[("GitHub Pages<br/>user guide + developer docs, current version")]
   end
-  merge --> dpub --> pages
-  merge & tag & pr --> rtd
+  merge & tag --> dpub --> pages
 ```
 
 ## Stages
@@ -50,7 +48,7 @@ flowchart TD
 | Doc gate | A PR changing `privacy/`, `llm/`, `rag/` or `prompts/` must also change the risk register, the system card or add an ADR | yes |
 | Prompt check | A PR touching `prompts/` must bump the prompt version (hash vs. version) and attach an eval run | yes |
 | Release | tag -> build -> wheel smoke test -> CycloneDX SBOM -> PyPI trusted publishing (OIDC) with Sigstore/SLSA attestations -> GitHub Release | – |
-| Docs | Every PR builds **both** sites strictly (`ci.yml`) and gets a Read the Docs preview. A push to `main` or a release tag deploys the **public site** to GitHub Pages (`docs.yml`, `actions/deploy-pages`). **Read the Docs** builds the developer documentation itself from `.readthedocs.yaml`: `latest` from `main`, `stable` and one version per tag ([ADR-0018](adr/0018-separate-public-and-developer-docs.md)) | build: yes |
+| Docs | Every PR builds the site strictly (`ci.yml`). A push to `main` or a release tag deploys it to GitHub Pages (`docs.yml`, `actions/deploy-pages`). One site in the Read the Docs style with the user guide and the developer documentation; the documentation of a release stays with its git tag ([ADR-0027](adr/0027-one-documentation-site-on-github-pages.md)) | build: yes |
 | Setup script | The Windows test job runs `scripts/setup-dev-windows.ps1 -WhatIf` and PSScriptAnalyzer | yes |
 | Nightly | integration job with Ollama service container; eval suite compared with baseline (regression threshold) | reported |
 

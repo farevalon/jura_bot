@@ -340,13 +340,14 @@ flowchart LR
 | [0015](adr/0015-versioned-runtime-prompts.md) | Versioned runtime prompts |
 | [0016](adr/0016-default-llm-and-model-selection.md) | Default LLM (GPT-6 Luna) and model selection in developer mode |
 | [0017](adr/0017-documentation-site.md) | Publish versioned documentation with MkDocs Material, GitHub Pages and mike (superseded in part by 0018) |
-| [0018](adr/0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) |
+| [0018](adr/0018-separate-public-and-developer-docs.md) | Separate the public site (GitHub Pages) from the developer documentation (Read the Docs) (superseded by 0027) |
 | [0019](adr/0019-multinational-name-detection.md) | Detect names of any origin with a layered detector, measured per origin |
 | [0020](adr/0020-read-the-docs-theme-for-developer-docs.md) | Use the Read the Docs theme and structure for the developer documentation |
 | [0021](adr/0021-document-level-pseudonymization-at-ingestion.md) | Pseudonymize whole documents at ingestion and re-index from pseudonymized chunks |
 | [0022](adr/0022-assessment-pipeline-and-segment-wise-guard.md) | Assessment pipeline: segment-wise guard, re-pseudonymized reuse, no uncited answers |
 | [0023](adr/0023-evaluation-harness-and-audit-reports.md) | Evaluation harness: synthetic datasets, threshold checks, a committed audit report |
 | [0024](adr/0024-local-mode-stays-on-the-machine.md) | Local mode stays on the machine: no network access beyond loopback at runtime |
+| [0027](adr/0027-one-documentation-site-on-github-pages.md) | One documentation site on GitHub Pages in the Read the Docs style; a short user guide in the README |
 
 ---
 

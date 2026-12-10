@@ -1,7 +1,6 @@
-# Publishes the PUBLIC site (user guide, EU AI Act, data protection, models and
-# evaluation) to GitHub Pages (ADR-0018). The complete developer documentation is built
-# by Read the Docs from .readthedocs.yaml, not here.
-# Pull requests build both sites strictly in ci.yml.
+# Publishes the documentation site (user guide and developer documentation, one site in
+# the Read the Docs style) to GitHub Pages (ADR-0027).
+# Pull requests build the same site strictly in ci.yml.
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 name: Docs
 
@@ -28,10 +27,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: Install documentation tools only
         run: uv sync --frozen --only-group dev
-      - name: Build the public site
-        run: uv run --no-sync mkdocs build --strict -f mkdocs.public.yml -d _site
-        env:
-          NO_MKDOCS_2_WARNING: "1"
+      - name: Build the site
+        run: uv run --no-sync mkdocs build --strict -d _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

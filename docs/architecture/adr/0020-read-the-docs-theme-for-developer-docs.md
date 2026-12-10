@@ -6,7 +6,7 @@ status: approved
 
 ## Status
 
-Accepted. Refines [ADR-0018](0018-separate-public-and-developer-docs.md) (hosting unchanged) and replaces the theme part of [ADR-0017](0017-documentation-site.md) for the developer site only.
+Accepted; the two-theme part is superseded by [ADR-0027](0027-one-documentation-site-on-github-pages.md) (2026-12-10), which uses this theme for the only site. Refines [ADR-0018](0018-separate-public-and-developer-docs.md) (hosting unchanged) and replaces the theme part of [ADR-0017](0017-documentation-site.md) for the developer site only.
 
 ## Date
 
