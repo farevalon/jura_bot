@@ -50,8 +50,17 @@ def test_user_guide_states_ai_and_not_legal_advice() -> None:
     assert "Not legal advice" in index
 
 
-@pytest.mark.parametrize("config", ["mkdocs.yml", "mkdocs.public.yml"])
-def test_every_user_guide_page_is_in_the_nav(config: str) -> None:
-    nav = (ROOT / config).read_text(encoding="utf-8")
+def test_every_user_guide_page_is_in_the_nav() -> None:
+    nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     missing = [p.name for p in PAGES if f"user_guide/{p.name}" not in nav]
-    assert not missing, f"{config} nav lacks {missing}"
+    assert not missing, f"mkdocs.yml nav lacks {missing}"
+
+
+def test_readme_has_the_short_user_guide() -> None:
+    # README: compact guide for non-developers; the detailed one is on the site (ADR-0027)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## For non-developers (short version)", 1)
+    assert len(section) == 2, "README lacks the short user guide"
+    short = section[1].split("\n## ", 1)[0]
+    assert "not legal advice" in short and re.search(r"\bAI\b", short)
+    assert "https://farevalon.github.io/jura_bot/user_guide/" in short

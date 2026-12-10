@@ -6,7 +6,7 @@ status: approved
 
 ## Status
 
-Accepted. Supersedes the **hosting and versioning** parts of [ADR-0017](0017-documentation-site.md); its choice of MkDocs Material, the interactive features and the small plugin set still apply.
+Superseded by [ADR-0027](0027-one-documentation-site-on-github-pages.md) (2026-12-10): one site on GitHub Pages in the Read the Docs style. Originally accepted; it superseded the **hosting and versioning** parts of [ADR-0017](0017-documentation-site.md); its choice of MkDocs Material, the interactive features and the small plugin set still apply.
 
 ## Date
 

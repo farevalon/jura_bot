@@ -26,9 +26,9 @@ jura_bot answers legal questions from **your own documents** and returns a struc
 
     ---
 
-    Architecture, decisions, security internals, testing, setup and the API, versioned per release.
+    Setup, architecture, decisions, security internals, testing and the API.
 
-    [Developer documentation](architecture/arc42.md)
+    [Developer setup](development/setup.md) · [Architecture](architecture/arc42.md)
 
 </div>
 
@@ -47,14 +47,11 @@ jura_bot answers legal questions from **your own documents** and returns a struc
 | Contribute | [Developer setup](development/setup.md) · [Contributing](project/contributing.md) · [Test strategy](testing/test_strategy.md) · [Changelog](project/changelog.md) · [Session records](development/sessions/2026-12-02-initial-design.md) |
 | Check licences | [Licensing](licensing.md) |
 
-## Two sites, one source
+## One site, two parts
 
-| Site | For | Content |
-|---|---|---|
-| **Public site** (GitHub Pages) | users, deployers, data-protection officers, auditors | user guide, EU AI Act, data protection and risks, models and evaluation; always the current version |
-| **Developer documentation** (Read the Docs) | contributors and reviewers | **everything**, including the public pages, kept for **every release** for audit |
+This site, on GitHub Pages, is the only documentation site ([ADR-0027](architecture/adr/0027-one-documentation-site-on-github-pages.md)). The **user guide** comes first in the menu and is written for people without technical knowledge; the developer, compliance and reference sections follow. The README in the repository has a short version of the user guide.
 
-Both are built from the same files ([ADR-0018](architecture/adr/0018-separate-public-and-developer-docs.md)). On the public site, links to developer pages lead to the developer documentation.
+The documentation of a release is kept with that release: the git tag holds the exact files, and every page shows when it last changed.
 
 ## How documentation is maintained
 
@@ -64,4 +61,4 @@ Both are built from the same files ([ADR-0018](architecture/adr/0018-separate-pu
 - **The user guide stays non-technical:** a test fails if it names models, providers or libraries.
 - **Each specification session** with an AI assistant is exported as a curated, redacted record. Its prompts become numbered [requirements](requirements.md).
 
-Every page shows when it last changed. A **status** badge marks pages that are still a *draft* or have been *approved*, and each page ends with a feedback widget that opens a GitHub issue. Nothing is tracked.
+Every page shows when it last changed, and a **status** badge marks pages that are still a *draft* or have been *approved*. Suggestions are welcome as [GitHub issues](https://github.com/farevalon/jura_bot/issues/new?labels=documentation). The site loads no analytics and tracks nothing.

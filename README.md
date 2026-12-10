@@ -17,6 +17,22 @@
 >
 > **Not legal advice.** jura_bot is a research aid. Always check its output against the cited original sources. It is not intended for use by judicial authorities to decide cases (see [intended purpose](docs/ai-act/intended_purpose.md)). It is provided "as is", without warranty; read the full [disclaimer](DISCLAIMER.md).
 
+## For non-developers (short version)
+
+You don't need any technical knowledge to use jura_bot. In five steps:
+
+1. **Get jura_bot.** On a laptop, an installer will put an icon on your desktop. On a server, your organisation gives you a web address and a login. *Both are still being built; until then a developer has to set it up for you.*
+2. **Add your documents:** statutes, judgments, contracts, guidelines, as PDF (scans too) or text files, in German or English.
+3. **Ask your question** in your own words, or describe the case.
+4. **Read the assessment.** Every statement names the document, page and passage it is based on. A statement whose quote cannot be found in your documents is marked *unbelegt* (not backed by a source). If your documents do not answer the question, jura_bot says so.
+5. **Check before you rely on it.** The answers are written with the help of artificial intelligence (AI), can be wrong, and are not legal advice.
+
+**Privacy:** names and other personal details are replaced by placeholders such as `[PERSON_1]` before the AI reads anything, and appear again only on your screen. On a laptop, everything stays on your computer.
+
+**Cost:** on a laptop, using jura_bot costs nothing beyond your own computer. On a server, your organisation pays the AI service per question, usually a fraction of a cent.
+
+The detailed **[user guide](https://farevalon.github.io/jura_bot/user_guide/)** explains installation, asking good questions, managing your documents, privacy, limits and common questions.
+
 ## How it works
 
 ```mermaid
@@ -72,18 +88,19 @@ uv run jura-bot eval run            # model evaluation on synthetic data (needs 
                                     # -> reports/evaluation/latest.md (the audit record)
 uv run ruff check . && uv run mypy src
 uv run reuse lint                   # licence compliance
-uv run mkdocs serve                 # developer docs at http://127.0.0.1:8000, reloads on save
-uv run mkdocs serve -f mkdocs.public.yml   # public site preview
+uv run mkdocs serve                 # documentation site at http://127.0.0.1:8000, reloads on save
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the DCO sign-off, the doc gate and the policy on AI-assisted contributions.
 
 ## Documentation
 
-The documentation is published as two sites from the same files ([ADR-0018](docs/architecture/adr/0018-separate-public-and-developer-docs.md)):
+The documentation is one site on GitHub Pages, in the Read the Docs style: **<https://farevalon.github.io/jura_bot/>** ([ADR-0027](docs/architecture/adr/0027-one-documentation-site-on-github-pages.md)). It has two parts:
 
-- **Public site, for users, deployers and auditors:** <https://farevalon.github.io/jura_bot/>. It has the user guide, EU AI Act, data protection and risks, and models and evaluation.
-- **Developer documentation:** <https://jura-bot.readthedocs.io/>. It has everything, including architecture, ADRs, security internals, testing and the API, with one version per release kept for audit.
+- **User guide**, for people who use jura_bot without technical knowledge: installation, asking questions, your documents, privacy, limits, FAQ.
+- **Developer and compliance documentation:** setup, architecture, ADRs, security, testing, the API reference, the EU AI Act and data-protection documents, and models and evaluation.
+
+Every page is also readable on GitHub under [`docs/`](docs/index.md).
 
 | Topic | Where |
 |---|---|

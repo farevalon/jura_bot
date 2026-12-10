@@ -79,10 +79,8 @@ jobs:
           fetch-depth: 0  # "last updated" dates come from git history
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --all-extras --frozen
-      - name: Developer documentation (Read the Docs)
+      - name: Documentation site (GitHub Pages)
         run: uv run mkdocs build --strict
-      - name: Public site (GitHub Pages)
-        run: uv run mkdocs build --strict -f mkdocs.public.yml -d site-public
 
   supply-chain:
     runs-on: ubuntu-latest

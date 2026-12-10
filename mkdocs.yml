@@ -1,21 +1,22 @@
-# Developer documentation: the COMPLETE site, versioned per release on Read the Docs
-# (.readthedocs.yaml). The public subset for users and auditors is built from the same
-# files by mkdocs.public.yml and published on GitHub Pages (ADR-0018).
-site_name: jura_bot – developer documentation
-site_description: Privacy-first legal RAG assistant
-site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://jura-bot.readthedocs.io/en/latest/"]
+# The documentation site: ONE site on GitHub Pages (.github/workflows/docs.yml) in the
+# Read the Docs style, with a user guide for non-coders and the developer, compliance and
+# reference sections (ADR-0027). The README has a short version of the user guide.
+#
+#   uv run mkdocs serve          # preview at http://127.0.0.1:8000
+#   uv run mkdocs build --strict
+site_name: jura_bot
+site_description: Privacy-first legal research assistant – user guide and developer documentation
+site_url: https://farevalon.github.io/jura_bot/
 repo_url: https://github.com/farevalon/jura_bot
 repo_name: farevalon/jura_bot
 edit_uri: edit/main/docs/
 copyright: "© 2026 The jura_bot contributors · EUPL-1.2"
 
-# Decision records: docs/architecture/adr/0017-documentation-site.md, 0018-separate-public-and-developer-docs.md
-# Keep the plugin set small: Material for MkDocs is in maintenance mode, and a
-# later move to its successor (Zensical) is easier with fewer plugins.
+# Decision records: docs/architecture/adr/0017-documentation-site.md, 0020 (theme), 0027 (one site).
+# Keep the plugin set small: fewer plugins keep a later move (MkDocs 2, Zensical) easy.
 
 theme:
-  # The classic Read the Docs look (ships with MkDocs; ADR-0020). The public site
-  # (mkdocs.public.yml) overrides this with Material.
+  # The classic Read the Docs look (ships with MkDocs; ADR-0020, ADR-0027).
   name: readthedocs
   custom_dir: overrides/readthedocs
   locale: en
@@ -69,9 +70,6 @@ plugins:
           paths: [src]
 
 extra:
-  site: developer
-  public_docs_url: https://farevalon.github.io/jura_bot/
-  developer_docs_url: https://jura-bot.readthedocs.io/en/latest/
   status:
     draft: Draft, not yet reviewed
     approved: Reviewed and approved
@@ -98,21 +96,21 @@ exclude_docs: |
   includes/
 
 nav:
-  # Sections become sidebar captions in the Read the Docs theme. Grouped by document
-  # type like docs.readthedocs.io (Diataxis), plus Compliance and Project (ADR-0020).
+  # Sections become sidebar captions in the Read the Docs theme. The user guide for
+  # non-coders comes first; the developer part is grouped by document type like
+  # docs.readthedocs.io (Diataxis), plus Compliance and Project (ADR-0020, ADR-0027).
   - Home: index.md
-  - Public site (user guide, compliance): https://farevalon.github.io/jura_bot/
-  - Getting started:
+  - User guide:
+      - user_guide/index.md
+      - Installation: user_guide/installation.md
+      - Asking questions: user_guide/asking-questions.md
+      - Your documents: user_guide/documents.md
+      - Privacy: user_guide/privacy.md
+      - Limits and good practice: user_guide/limits.md
+      - FAQ: user_guide/faq.md
+      - Glossary: user_guide/glossary.md
+  - Getting started (developers):
       - Developer setup: development/setup.md
-      - Using jura_bot (user guide):
-          - user_guide/index.md
-          - Installation: user_guide/installation.md
-          - Asking questions: user_guide/asking-questions.md
-          - Your documents: user_guide/documents.md
-          - Privacy: user_guide/privacy.md
-          - Limits and good practice: user_guide/limits.md
-          - FAQ: user_guide/faq.md
-          - Glossary: user_guide/glossary.md
   - How-to guides:
       - Contribute: project/contributing.md
       - Manage keys: security/key_management.md
@@ -154,6 +152,7 @@ nav:
           - architecture/adr/0022-assessment-pipeline-and-segment-wise-guard.md
           - architecture/adr/0023-evaluation-harness-and-audit-reports.md
           - architecture/adr/0024-local-mode-stays-on-the-machine.md
+          - architecture/adr/0027-one-documentation-site-on-github-pages.md
   - Reference:
       - Code map: architecture/code_map.md
       - Requirements: requirements.md

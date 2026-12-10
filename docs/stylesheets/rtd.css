@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 The jura_bot contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Developer documentation on Read the Docs (ADR-0020): the classic Read the Docs theme,
- * plus styles for the Markdown extensions that Material styles on the public site
+ * The documentation site (ADR-0020, ADR-0027): the classic Read the Docs theme, plus
+ * styles for the Markdown extensions that the theme does not style itself
  * (content tabs, collapsible boxes, cards, task lists, Mermaid, status badges) and
  * Pygments code colours (no highlight.js from a CDN).
  */

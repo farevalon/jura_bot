@@ -10,8 +10,7 @@ name links to its line on GitHub; the descriptions are the first docstring lines
   from ``docs/javascripts/code-map.js``).
 * In a terminal: ``uv run python scripts/code_map.py`` prints the plain tree.
 
-Links point to the commit Read the Docs builds (``READTHEDOCS_GIT_COMMIT_HASH``) or to
-``main``.
+Links point to the commit GitHub Actions builds (``GITHUB_SHA``) or to ``main``.
 """
 
 from __future__ import annotations
@@ -81,7 +80,7 @@ def modules() -> list[Module]:
 
 
 def _ref() -> str:
-    return os.environ.get("READTHEDOCS_GIT_COMMIT_HASH") or "main"
+    return os.environ.get("GITHUB_SHA") or "main"
 
 
 def _link(module: Module, line: int | None = None) -> str:

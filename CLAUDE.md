@@ -40,9 +40,8 @@ uv run jura-bot eval report reports/evaluation/runs/<ts>/results.json   # re-ren
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 uv run bandit -q -r src -c pyproject.toml
 uv run reuse lint                             # every file needs SPDX info (headers in .py, REUSE.toml for the rest)
-uv run mkdocs build --strict                  # developer docs (Read the Docs); broken links fail
-uv run mkdocs build --strict -f mkdocs.public.yml   # public site (GitHub Pages)
-uv run mkdocs serve [-f mkdocs.public.yml]    # live preview at http://127.0.0.1:8000
+uv run mkdocs build --strict                  # the documentation site (GitHub Pages); broken links fail
+uv run mkdocs serve                           # live preview at http://127.0.0.1:8000
 pwsh scripts/setup-dev-windows.ps1 -WhatIf    # Windows dev env on D: (dry run; -Undo reverts)
 uv run python scripts/check_docs.py --base origin/main   # doc gate
 ```
@@ -77,14 +76,14 @@ Layers: `apps/{local,cloud}.py` → `ui/` → `pipeline.py` (facade: `ingest`, `
 
 ## Documentation rules
 
-- **Two docs sites from one source** (ADR-0018):
-  - **Public site** (GitHub Pages, `mkdocs.public.yml`, deployed by `.github/workflows/docs.yml`): the user guide, `ai-act/`, `governance/`, `ai/`, licensing and the security policy. Developer folders are excluded, and `scripts/mkdocs_hooks.py` rewrites links to them into Read the Docs URLs.
-  - **Developer documentation** (Read the Docs, `mkdocs.yml` + `.readthedocs.yaml`): everything, one version per release.
-  - **Adding a page:** put it in the `nav` of `mkdocs.yml`, and also in `mkdocs.public.yml` if it is public. The strict build fails otherwise.
+- **One docs site** (ADR-0027): `mkdocs.yml`, MkDocs' `readthedocs` theme, published on GitHub Pages by `.github/workflows/docs.yml`; pull requests build it strictly in `ci.yml`.
+  - **The menu:** the user guide for non-coders comes first, then the developer part grouped like docs.readthedocs.io (Getting started, How-to guides, Explanation, Reference), then Compliance and Project (ADR-0020).
+  - **Adding a page:** put it in the `nav` of `mkdocs.yml`; the strict build fails otherwise.
   - **The user guide** (`docs/user_guide/`) is plain language for non-programmers: never name models, providers or libraries (`tests/unit/test_user_docs.py`), but always say that answers are AI-generated and not legal advice.
+  - **The README** keeps its full content plus a short version of the user guide ("For non-developers (short version)", checked by the same test). Update both when user-visible behaviour changes.
   - **Root files** (CHANGELOG, CONTRIBUTING, SECURITY) are included through `docs/project/*.md` and the hook, never copied.
-  - **Two themes** (ADR-0020): the developer site uses MkDocs' `readthedocs` theme with a sidebar grouped like docs.readthedocs.io (Getting started, How-to guides, Explanation, Reference, Compliance, Project); the public site overrides it with Material (`overrides/material/`). Material-only Markdown (tabs, cards, details, Mermaid) gets a fallback in `docs/stylesheets/rtd.css` and `docs/javascripts/mermaid-rtd.mjs`; check both sites when you add such a feature.
-  - **Keep the plugin set small:** Material reaches end of life on 2027-05-05.
+  - **Markdown extras** (tabs, cards, details, Mermaid) are styled by `docs/stylesheets/rtd.css` and `docs/javascripts/mermaid-rtd.mjs`, because the Read the Docs theme has no support of its own.
+  - **Keep the plugin set small** and stay on MkDocs 1.x (`mkdocs>=1.6,<2`): MkDocs 2 drops the plugin system.
 - **Developer setup:** `docs/development/setup.md` is the single source; README and CONTRIBUTING only link to it.
 - **Design records:** `docs/design/0001-initial-design.md` is **frozen**; never edit it. Record a new decision as a new ADR in `docs/architecture/adr/` (MADR template) and update arc42.
 - **Doc gate:** a change to `privacy/`, `llm/`, `rag/` or `prompts/` must also update `docs/governance/risk_register.md`, `docs/ai/system_card.md`, or add an ADR. A change to `prompts/`, `llm/model_catalog.toml` or `eval/thresholds.toml` must also commit a new `reports/evaluation/latest.md` (`jura-bot eval run`, ADR-0023; the `run-evals` skill). CI enforces both.
