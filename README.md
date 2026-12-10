@@ -3,6 +3,14 @@
 [![License: EUPL-1.2](https://img.shields.io/badge/license-EUPL--1.2-blue)](LICENSE)
 [![REUSE](https://img.shields.io/badge/REUSE-compliant-green)](https://reuse.software/)
 ![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)
+[![CI](https://github.com/farevalon/jura_bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/farevalon/jura_bot/actions/workflows/ci.yml)
+[![Docs](https://github.com/farevalon/jura_bot/actions/workflows/docs.yml/badge.svg?branch=main)](https://farevalon.github.io/jura_bot/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)](pyproject.toml)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Checked with mypy](https://img.shields.io/badge/mypy-checked-2a6db2)](https://mypy-lang.org/)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
+[![DCO](https://img.shields.io/badge/DCO-signed--off-blue)](CONTRIBUTING.md#developer-certificate-of-origin-dco)
 
 **A privacy-first legal research assistant.** You ask a legal question or describe a case. jura_bot searches **your own documents** (statutes, judgments, contracts, guidelines) and returns a structured assessment, listing exactly which documents, pages and passages it relied on.
 
